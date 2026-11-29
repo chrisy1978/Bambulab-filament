@@ -6,14 +6,17 @@
   <title>Bambu Lab A1 Filament Manager</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --card-2: #20242e;
+      --bg: #111316;
+      --surface: #181b20;
+      --card: #1d2128;
+      --card-hover: #232831;
+      --border: #2b303a;
       --text: #f3f5f8;
-      --muted: #9aa3b2;
-      --accent: #00ae42;
-      --border: #2c313d;
-      --danger: #e04f5f;
+      --muted: #98a1b0;
+      --green: #00b84c;
+      --green-soft: rgba(0, 184, 76, 0.14);
+      --slot-tag: #24c36b;
+      --danger: #e25563;
     }
     * { box-sizing: border-box; }
     body {
@@ -21,283 +24,446 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding: 12px;
     }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    .top {
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .pill {
+      background: var(--green-soft);
+      color: #4ce08a;
+      border: 1px solid rgba(0, 184, 76, 0.35);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .subbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 2px 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .spec-box {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .slot-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      user-select: none;
     }
-    .title { font-size: 1.15rem; font-weight: 700; }
-    .sub { color: var(--muted); font-size: 0.85rem; }
-    .badge {
-      background: rgba(0, 174, 66, 0.15);
-      color: #4be082;
-      border: 1px solid rgba(0, 174, 66, 0.35);
-      padding: 6px 10px;
+    .slot-card:hover {
+      background: var(--card-hover);
+      border-color: #3d4452;
+    }
+    .slot-card.selected {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px rgba(0, 184, 76, 0.35);
+    }
+    .slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+    .slot-label { color: var(--slot-tag); }
+    .mat-badge {
+      background: #272c36;
+      color: #d4dae4;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.68rem;
+    }
+    .spool-ring-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 6px 0 14px;
+    }
+    .spool-ring {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      position: relative;
+      background:
+        radial-gradient(circle, var(--card) 0 19%, var(--spool-color, #333) 20% 42%, var(--card) 43% 50%, var(--spool-color, #333) 51% 76%, var(--card) 77% 84%, var(--spool-color, #333) 85% 100%);
+      border: 2px solid rgba(255,255,255,0.08);
+    }
+    .spool-ring::after {
+      content: "";
+      position: absolute;
+      inset: 35px;
+      border-radius: 50%;
+      border: 2px solid var(--green);
+      background: #14171c;
+    }
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex: 0 0 9px;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+    .weight-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      gap: 4px;
+    }
+    .grams {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .grams span {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .pct {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .meter {
+      height: 5px;
+      background: #2b303b;
       border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter > div {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+    .action-drawer {
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button, input, select {
+      background: #242933;
+      color: var(--text);
+      border: 1px solid #343b49;
+      border-radius: 8px;
+      padding: 7px 10px;
       font-size: 0.8rem;
       font-weight: 600;
     }
-    .grid {
+    button { cursor: pointer; }
+    button:hover { border-color: var(--green); }
+    button.primary {
+      background: var(--green);
+      color: #07150c;
+      border: none;
+    }
+    button.danger:hover {
+      border-color: var(--danger);
+      color: #ff949f;
+    }
+    .bottom-tabs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
     }
-    .slot {
-      background: var(--card);
+    .tab-btn {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .slot-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .spool-wrap {
+      border-radius: 12px;
+      padding: 11px 12px;
       display: flex;
       justify-content: center;
-      margin: 8px 0 12px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
     }
-    .spool {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      border: 8px solid var(--spool-color, #222);
-      background: radial-gradient(circle, #181b22 0 22%, var(--spool-color, #222) 23% 56%, #181b22 57% 64%, var(--spool-color, #222) 65% 100%);
-      box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
+    .tab-btn.active {
+      border-color: var(--green);
+      background: #1b221e;
     }
-    .name { font-weight: 700; font-size: 1rem; margin-bottom: 2px; }
-    .mat { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
-    .bar {
-      height: 8px;
-      background: var(--card-2);
+    .count-pill {
+      background: var(--green);
+      color: #07150c;
       border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 8px;
+      padding: 1px 7px;
+      font-size: 0.74rem;
+      font-weight: 800;
     }
-    .bar > div {
-      height: 100%;
-      background: var(--accent);
-      transition: width 0.2s ease;
-    }
-    .stats {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      margin-bottom: 10px;
-    }
-    .controls {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    button, input, select {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.85rem;
-    }
-    button { cursor: pointer; font-weight: 600; }
-    button:hover { border-color: var(--accent); }
-    button.primary { background: var(--accent); color: #07130b; border: none; }
-    button.danger:hover { border-color: var(--danger); color: #ff8b97; }
     .panel {
-      background: var(--card);
+      margin-top: 10px;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 12px;
     }
-    .panel h2 { margin: 0 0 12px; font-size: 1rem; }
-    .row {
+    .form-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      margin-bottom: 10px;
       align-items: center;
-      margin-bottom: 12px;
     }
-    .inv-item {
+    .inv-row {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
-      background: var(--card-2);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 0.9rem;
+      padding: 9px 10px;
+      margin-bottom: 7px;
+      font-size: 0.82rem;
     }
-    .dot {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      margin-right: 6px;
-      vertical-align: middle;
-      border: 1px solid rgba(255,255,255,0.25);
+    .log-item {
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 6px 0;
+      border-bottom: 1px solid #252a34;
     }
+    .log-item:last-child { border-bottom: none; }
+    .muted { color: var(--muted); font-size: 0.78rem; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
+  <div class="app">
+    <div class="header">
       <div>
-        <div class="title">Bambu Lab A1 Filament Manager</div>
-        <div class="sub">4 aktív szárító/AMS slot + tekercskészlet • 1.75 mm • ~335 m / 1000 g (PLA/PETG)</div>
+        <div class="brand-title">Bambu Lab A1 Filament Cloud Manager</div>
+        <div class="brand-sub">4-slot szárító / AMS nézet • ~335 m / 1000 g (PLA / PETG)</div>
       </div>
-      <div class="badge" id="statusBadge">Helyi tárhely aktív</div>
+      <div class="pill" id="syncPill">Helyi mentés aktív</div>
     </div>
 
-    <div class="grid" id="slotsGrid"></div>
-
-    <div class="panel">
-      <h2>Új tekercs felvétele a készletbe</h2>
-      <div class="row">
-        <input type="text" id="newName" placeholder="Szín / név (pl. Matt Fekete)" />
-        <select id="newMat">
-          <option value="PLA">PLA</option>
-          <option value="PETG">PETG</option>
-        </select>
-        <input type="color" id="newColor" value="#1e2229" />
-        <input type="number" id="newGrams" value="1000" min="1" max="5000" style="width:95px" />
-        <span class="sub">g</span>
-        <button class="primary" onclick="addSpool()">Hozzáadás</button>
-      </div>
-      <div id="inventoryList"></div>
+    <div class="subbar">
+      <span>Koppints egy tekercsre a levonáshoz vagy cseréhez</span>
+      <span class="spec-box">1.75 mm • 4-SLOT</span>
     </div>
 
-    <div class="panel">
-      <h2>Biztonsági mentés</h2>
-      <div class="row">
-        <button onclick="exportJson()">JSON mentés</button>
-        <button onclick="document.getElementById('importFile').click()">JSON betöltés</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)" />
-      </div>
+    <div class="grid-2x2" id="slotsGrid"></div>
+
+    <div class="action-drawer" id="slotDrawer"></div>
+
+    <div class="bottom-tabs">
+      <button class="tab-btn active" id="tabInv" onclick="switchTab('inv')">
+        <span>Raktár</span>
+        <span class="count-pill" id="invCount">0</span>
+      </button>
+      <button class="tab-btn" id="tabLog" onclick="switchTab('log')">
+        <span>Napló</span>
+        <span class="count-pill" id="logCount" style="background:#2b313d;color:#eef2f7;">0</span>
+      </button>
     </div>
+
+    <div class="panel" id="bottomPanel"></div>
   </div>
 
   <script>
-    const STORAGE_KEY = "bambu_a1_filament_state_v1";
-    const defaultState = {
+    const KEY = "bambu_a1_2x2_state_v1";
+    const initial = {
+      selectedSlot: 0,
+      activeTab: "inv",
       slots: [
-        { slot: 1, name: "Matt Fekete", mat: "PLA", color: "#1f232a", grams: 850 },
-        { slot: 2, name: "Jade Fehér", mat: "PLA", color: "#f3f5f8", grams: 920 },
-        { slot: 3, name: "Narancs", mat: "PETG", color: "#ff6b1a", grams: 740 },
-        { slot: 4, name: "Zöld", mat: "PLA", color: "#19b85c", grams: 680 }
+        { slot: 1, name: "Matt Fekete", mat: "PLA", color: "#22262e", grams: 845 },
+        { slot: 2, name: "Jade Fehér", mat: "PLA", color: "#f3f5f8", grams: 930 },
+        { slot: 3, name: "Narancs", mat: "PETG", color: "#ff6a13", grams: 740 },
+        { slot: 4, name: "Zöld", mat: "PLA", color: "#18b85a", grams: 680 }
       ],
       inventory: [
-        { id: 1, name: "Kék", mat: "PETG", color: "#2979ff", grams: 1000 },
-        { id: 2, name: "Szürke", mat: "PLA", color: "#7d8590", grams: 1000 }
+        { id: 101, name: "Kék", mat: "PETG", color: "#2b7cff", grams: 1000 },
+        { id: 102, name: "Szürke", mat: "PLA", color: "#7d8592", grams: 1000 }
+      ],
+      logs: [
+        "Rendszer betöltve — 4 aktív slot (PLA / PETG)."
       ]
     };
 
-    let state = loadState();
+    let state = load();
 
-    function loadState() {
+    function load() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return structuredClone(initial);
+        const p = JSON.parse(raw);
         return {
-          slots: Array.isArray(parsed.slots) && parsed.slots.length === 4 ? parsed.slots : structuredClone(defaultState.slots),
-          inventory: Array.isArray(parsed.inventory) ? parsed.inventory : []
+          selectedSlot: typeof p.selectedSlot === "number" ? p.selectedSlot : 0,
+          activeTab: p.activeTab === "log" ? "log" : "inv",
+          slots: Array.isArray(p.slots) && p.slots.length === 4 ? p.slots : structuredClone(initial.slots),
+          inventory: Array.isArray(p.inventory) ? p.inventory : [],
+          logs: Array.isArray(p.logs) ? p.logs : []
         };
       } catch {
-        return structuredClone(defaultState);
+        return structuredClone(initial);
       }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function pushLog(msg) {
+      const now = new Date().toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" });
+      state.logs.unshift(`[${now}] ${msg}`);
+      state.logs = state.logs.slice(0, 25);
+    }
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
       render();
     }
 
-    function gramsToMeters(grams) {
-      return ((Math.max(0, grams) / 1000) * 335).toFixed(0);
+    function selectSlot(i) {
+      state.selectedSlot = i;
+      save();
     }
 
-    function deduct(index, amount) {
-      state.slots[index].grams = Math.max(0, state.slots[index].grams - amount);
-      saveState();
+    function adjustGrams(i, delta) {
+      const s = state.slots[i];
+      const next = Math.max(0, Math.min(2000, s.grams + delta));
+      const diff = next - s.grams;
+      s.grams = next;
+      if (diff !== 0) {
+        pushLog(`SLOT ${s.slot} (${s.name}): ${diff > 0 ? "+" : ""}${diff} g → ${s.grams} g`);
+      }
+      save();
     }
 
-    function resetSlot(index) {
-      state.slots[index].grams = 1000;
-      saveState();
+    function setFullSpool(i) {
+      const s = state.slots[i];
+      s.grams = 1000;
+      pushLog(`SLOT ${s.slot} (${s.name}): új tekercs (1000 g).`);
+      save();
     }
 
-    function addSpool() {
-      const nameInput = document.getElementById("newName");
-      const matInput = document.getElementById("newMat");
-      const colorInput = document.getElementById("newColor");
-      const gramsInput = document.getElementById("newGrams");
-      const name = nameInput.value.trim();
-      const grams = Number(gramsInput.value);
+    function addInventory() {
+      const name = document.getElementById("addName").value.trim();
+      const mat = document.getElementById("addMat").value;
+      const color = document.getElementById("addColor").value;
+      const grams = Number(document.getElementById("addGrams").value);
       if (!name || !grams || grams <= 0) return;
 
-      state.inventory.push({
-        id: Date.now(),
-        name,
-        mat: matInput.value,
-        color: colorInput.value,
-        grams
-      });
-      nameInput.value = "";
-      saveState();
+      state.inventory.push({ id: Date.now(), name, mat, color, grams });
+      document.getElementById("addName").value = "";
+      pushLog(`Raktár: +${name} (${mat}, ${grams} g)`);
+      save();
     }
 
-    function loadIntoSlot(invId, slotIndex) {
-      const idx = state.inventory.findIndex(item => item.id === invId);
-      if (idx === -1) return;
-      const picked = state.inventory[idx];
-      const currentSlot = state.slots[slotIndex];
+    function swapWithSlot(invId, slotIdx) {
+      const invIdx = state.inventory.findIndex(x => x.id === invId);
+      if (invIdx === -1) return;
+      const chosen = state.inventory[invIdx];
+      const current = state.slots[slotIdx];
 
-      state.slots[slotIndex] = {
-        slot: slotIndex + 1,
-        name: picked.name,
-        mat: picked.mat,
-        color: picked.color,
-        grams: picked.grams
+      state.slots[slotIdx] = {
+        slot: slotIdx + 1,
+        name: chosen.name,
+        mat: chosen.mat,
+        color: chosen.color,
+        grams: chosen.grams
       };
 
-      if (currentSlot.grams > 5) {
-        state.inventory[idx] = {
+      if (current.grams > 5) {
+        state.inventory[invIdx] = {
           id: Date.now() + Math.random(),
-          name: currentSlot.name,
-          mat: currentSlot.mat,
-          color: currentSlot.color,
-          grams: currentSlot.grams
+          name: current.name,
+          mat: current.mat,
+          color: current.color,
+          grams: current.grams
         };
       } else {
-        state.inventory.splice(idx, 1);
+        state.inventory.splice(invIdx, 1);
       }
-      saveState();
+
+      pushLog(`Csere SLOT ${slotIdx + 1}: betöltve ${chosen.name} (${chosen.grams} g).`);
+      save();
     }
 
-    function deleteInv(invId) {
-      state.inventory = state.inventory.filter(item => item.id !== invId);
-      saveState();
+    function removeInv(invId) {
+      const item = state.inventory.find(x => x.id === invId);
+      state.inventory = state.inventory.filter(x => x.id !== invId);
+      if (item) pushLog(`Raktár: törölve ${item.name}.`);
+      save();
     }
 
-    function exportJson() {
+    function switchTab(tab) {
+      state.activeTab = tab;
+      save();
+    }
+
+    function exportData() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -307,73 +473,92 @@
       URL.revokeObjectURL(url);
     }
 
-    function importJson(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(reader.result);
-          if (Array.isArray(data.slots) && data.slots.length === 4) {
-            state = {
-              slots: data.slots,
-              inventory: Array.isArray(data.inventory) ? data.inventory : []
-            };
-            saveState();
-          }
-        } catch {}
-      };
-      reader.readAsText(file);
-    }
-
     function render() {
       const grid = document.getElementById("slotsGrid");
       grid.innerHTML = state.slots.map((s, idx) => {
-        const pct = Math.min(100, Math.max(0, Math.round((s.grams / 1000) * 100)));
+        const pct = Math.max(0, Math.min(100, Math.round((s.grams / 1000) * 100)));
+        const activeClass = state.selectedSlot === idx ? "selected" : "";
         return `
-          <div class="slot">
-            <div class="slot-head">
-              <span>SLOT ${s.slot}</span>
-              <span>${s.mat}</span>
+          <div class="slot-card ${activeClass}" onclick="selectSlot(${idx})">
+            <div class="slot-top">
+              <span class="slot-label">SLOT ${s.slot}</span>
+              <span class="mat-badge">${s.mat}</span>
             </div>
-            <div class="spool-wrap">
-              <div class="spool" style="--spool-color:${s.color}"></div>
+            <div class="spool-ring-wrap">
+              <div class="spool-ring" style="--spool-color:${s.color}"></div>
             </div>
-            <div class="name">${s.name}</div>
-            <div class="mat">~${gramsToMeters(s.grams)} m becsült</div>
-            <div class="bar"><div style="width:${pct}%"></div></div>
-            <div class="stats">
-              <strong>${s.grams} g</strong>
-              <span>${pct}%</span>
+            <div class="color-row">
+              <span class="swatch" style="background:${s.color}"></span>
+              <span>${s.name}</span>
             </div>
-            <div class="controls">
-              <button onclick="deduct(${idx}, 25)">-25g</button>
-              <button onclick="deduct(${idx}, 100)">-100g</button>
-              <button onclick="resetSlot(${idx})">1 kg</button>
+            <div class="weight-row">
+              <div class="grams">${s.grams} <span>g</span></div>
+              <div class="pct">${pct}%</div>
             </div>
+            <div class="meter"><div style="width:${pct}%"></div></div>
           </div>
         `;
       }).join("");
 
-      const invEl = document.getElementById("inventoryList");
-      if (!state.inventory.length) {
-        invEl.innerHTML = `<div class="sub">Nincs több tartalék tekercs a készletben.</div>`;
-      } else {
-        invEl.innerHTML = state.inventory.map(item => `
-          <div class="inv-item">
-            <div>
-              <span class="dot" style="background:${item.color}"></span>
-              <strong>${item.name}</strong> <span class="sub">(${item.mat}) • ${item.grams} g / ~${gramsToMeters(item.grams)} m</span>
-            </div>
-            <div class="controls">
-              <button onclick="loadIntoSlot(${item.id}, 0)">Slot 1</button>
-              <button onclick="loadIntoSlot(${item.id}, 1)">Slot 2</button>
-              <button onclick="loadIntoSlot(${item.id}, 2)">Slot 3</button>
-              <button onclick="loadIntoSlot(${item.id}, 3)">Slot 4</button>
-              <button class="danger" onclick="deleteInv(${item.id})">Törlés</button>
-            </div>
+      const cur = state.slots[state.selectedSlot];
+      const meters = ((cur.grams / 1000) * 335).toFixed(0);
+      document.getElementById("slotDrawer").innerHTML = `
+        <div class="drawer-head">
+          <span>Kiválasztva: SLOT ${cur.slot} — ${cur.name} (${cur.mat})</span>
+          <span class="muted">~${meters} m</span>
+        </div>
+        <div class="btn-row">
+          <button onclick="adjustGrams(${state.selectedSlot}, -10)">-10 g</button>
+          <button onclick="adjustGrams(${state.selectedSlot}, -25)">-25 g</button>
+          <button onclick="adjustGrams(${state.selectedSlot}, -100)">-100 g</button>
+          <button onclick="adjustGrams(${state.selectedSlot}, 50)">+50 g</button>
+          <button class="primary" onclick="setFullSpool(${state.selectedSlot})">Új 1000 g</button>
+        </div>
+      `;
+
+      document.getElementById("invCount").textContent = state.inventory.length;
+      document.getElementById("logCount").textContent = state.logs.length;
+      document.getElementById("tabInv").classList.toggle("active", state.activeTab === "inv");
+      document.getElementById("tabLog").classList.toggle("active", state.activeTab === "log");
+
+      const panel = document.getElementById("bottomPanel");
+      if (state.activeTab === "inv") {
+        const listHtml = state.inventory.length
+          ? state.inventory.map(item => `
+              <div class="inv-row">
+                <div>
+                  <span class="swatch" style="background:${item.color};display:inline-block;margin-right:6px;"></span>
+                  <strong>${item.name}</strong> <span class="muted">(${item.mat} • ${item.grams} g)</span>
+                </div>
+                <div class="btn-row">
+                  <button onclick="swapWithSlot(${item.id}, 0)">S1</button>
+                  <button onclick="swapWithSlot(${item.id}, 1)">S2</button>
+                  <button onclick="swapWithSlot(${item.id}, 2)">S3</button>
+                  <button onclick="swapWithSlot(${item.id}, 3)">S4</button>
+                  <button class="danger" onclick="removeInv(${item.id})">Törlés</button>
+                </div>
+              </div>
+            `).join("")
+          : `<div class="muted">Nincs külön tekercs a raktárban.</div>`;
+
+        panel.innerHTML = `
+          <div class="form-grid">
+            <input type="text" id="addName" placeholder="Szín neve (pl. Sárga)" style="flex:1;min-width:130px" />
+            <select id="addMat">
+              <option value="PLA">PLA</option>
+              <option value="PETG">PETG</option>
+            </select>
+            <input type="color" id="addColor" value="#f5c400" />
+            <input type="number" id="addGrams" value="1000" min="1" max="5000" style="width:85px" />
+            <button class="primary" onclick="addInventory()">+ Raktárba</button>
+            <button onclick="exportData()">Mentés (.json)</button>
           </div>
-        `).join("");
+          ${listHtml}
+        `;
+      } else {
+        panel.innerHTML = state.logs.length
+          ? state.logs.map(line => `<div class="log-item">${line}</div>`).join("")
+          : `<div class="muted">Még nincs bejegyzés a naplóban.</div>`;
       }
     }
 
