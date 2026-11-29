@@ -1,512 +1,1711 @@
+```html
 <!DOCTYPE html>
-<html lang="hu">
+<html lang="hu" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bambu Lab A1 Filament Manager</title>
-  <style>
-    :root {
-      --bg: #111316;
-      --surface: #181b20;
-      --card: #1d2128;
-      --card-hover: #232831;
-      --border: #2b303a;
-      --text: #f3f5f8;
-      --muted: #98a1b0;
-      --green: #00b84c;
-      --green-soft: rgba(0, 184, 76, 0.14);
-      --slot-tag: #24c36b;
-      --danger: #e25563;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 12px;
-    }
-    .app { max-width: 780px; margin: 0 auto; }
-    .header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .brand-title { font-size: 1rem; font-weight: 700; }
-    .brand-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .pill {
-      background: var(--green-soft);
-      color: #4ce08a;
-      border: 1px solid rgba(0, 184, 76, 0.35);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-    .subbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 2px 10px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .spec-box {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 0.72rem;
-      color: var(--text);
-    }
-    .grid-2x2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .slot-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      cursor: pointer;
-    }
-    .slot-card:hover { background: var(--card-hover); }
-    .slot-card.selected {
-      border-color: var(--green);
-      box-shadow: 0 0 0 1px rgba(0, 184, 76, 0.35);
-    }
-    .slot-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.72rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-    .slot-label { color: var(--slot-tag); }
-    .mat-badge {
-      background: #272c36;
-      color: #d4dae4;
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 0.68rem;
-    }
-    .spool-ring-wrap {
-      display: flex;
-      justify-content: center;
-      margin: 6px 0 14px;
-    }
-    .spool-ring {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      position: relative;
-      border: 2px solid rgba(255,255,255,0.08);
-    }
-    .spool-ring::after {
-      content: "";
-      position: absolute;
-      inset: 35px;
-      border-radius: 50%;
-      border: 2px solid var(--green);
-      background: #14171c;
-    }
-    .color-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .swatch {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      flex: 0 0 9px;
-      border: 1px solid rgba(255,255,255,0.35);
-    }
-    .weight-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 8px;
-    }
-    .grams { font-size: 1rem; font-weight: 800; }
-    .grams span { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
-    .pct { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
-    .meter {
-      height: 5px;
-      background: #2b303b;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .meter > div {
-      height: 100%;
-      background: var(--green);
-      border-radius: 999px;
-    }
-    .action-drawer, .panel {
-      margin-top: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-    }
-    .drawer-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    button, input, select {
-      background: #242933;
-      color: var(--text);
-      border: 1px solid #343b49;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-    button { cursor: pointer; }
-    button:hover { border-color: var(--green); }
-    button.primary { background: var(--green); color: #07150c; border: none; }
-    button.danger:hover { border-color: var(--danger); color: #ff949f; }
-    .bottom-tabs {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .tab-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.86rem;
-      font-weight: 700;
-    }
-    .tab-btn.active { border-color: var(--green); background: #1b221e; }
-    .count-pill {
-      background: var(--green);
-      color: #07150c;
-      border-radius: 999px;
-      padding: 1px 7px;
-      font-size: 0.74rem;
-      font-weight: 800;
-    }
-    .form-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-      align-items: center;
-    }
-    .inv-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      margin-bottom: 7px;
-      font-size: 0.82rem;
-    }
-    .log-item {
-      font-size: 0.78rem;
-      color: var(--muted);
-      padding: 6px 0;
-      border-bottom: 1px solid #252a34;
-    }
-    .log-item:last-child { border-bottom: none; }
-    .muted { color: var(--muted); font-size: 0.78rem; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bambu Lab A1 • Filament Cloud Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bambu: {
+                            bg: '#121417',
+                            surface: '#16191E',
+                            card: '#1B1F24',
+                            cardHover: '#232830',
+                            border: '#262B33',
+                            green: '#00AE42',
+                            greenHover: '#009639',
+                            greenGlow: 'rgba(0, 174, 66, 0.25)',
+                            text: '#F3F4F6',
+                            muted: '#8B94A3'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #121417;
+            color: #F3F4F6;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121417;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #262B33;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00AE42;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        @keyframes spoolSlowRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spool-card:hover .spool-winding {
+            animation: spoolSlowRotate 24s linear infinite;
+            transform-origin: 50px 50px;
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
 </head>
-<body>
-  <div class="app">
-    <div class="header">
-      <div>
-        <div class="brand-title">Bambu Lab A1 Filament Cloud Manager</div>
-        <div class="brand-sub">4-slot szárító / AMS nézet • ~335 m / 1000 g (PLA / PETG)</div>
-      </div>
-      <div class="pill" id="syncPill">Helyi mentés aktív</div>
+<body class="min-h-screen flex flex-col justify-between pb-24 select-none">
+
+    <!-- TOAST ÉRTESÍTÉSEK -->
+    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[80] flex flex-col gap-2 w-full max-w-sm px-4 pointer-events-none"></div>
+
+    <!-- FELSŐ BAMBU LAB A1 ÁLLAPOTSOR + FELHŐ SZINKRON GOMB -->
+    <header class="sticky top-0 z-30 bg-bambu-surface/95 backdrop-blur-md border-b border-bambu-border">
+        <div class="max-w-5xl mx-auto px-4 h-15 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="relative flex items-center justify-center w-9 h-9 rounded-xl bg-bambu-card border border-bambu-border shrink-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-bambu-green shadow-[0_0_10px_#00AE42] animate-pulse"></span>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-extrabold text-sm sm:text-base tracking-wide text-white truncate">BAMBU LAB A1</span>
+                        <span class="text-bambu-green font-bold hidden sm:inline">•</span>
+                        <span class="font-mono text-xs font-bold text-bambu-muted tracking-wider hidden sm:inline">DRYER & SPOOL</span>
+                    </div>
+                    <span class="block sm:hidden font-mono text-[10px] text-bambu-muted">FILAMENT MANAGER</span>
+                </div>
+            </div>
+
+            <!-- Jobb oldal: Felhő Szinkron Státusz Gomb -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="hidden md:flex items-center gap-1.5 bg-bambu-card border border-bambu-border px-3 py-1.5 rounded-xl">
+                    <span class="text-[11px] uppercase tracking-wider text-bambu-muted">Szárítóban:</span>
+                    <span id="header-active-weight" class="font-mono text-xs font-extrabold text-white">0 g</span>
+                </div>
+
+                <button onclick="openSyncModal()" id="cloud-status-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition active:scale-95">
+                    <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="cloud-status-text">Helyi mód</span>
+                    <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- FŐKÉPERNYŐ: 4-TEKERCSES SZÁRÍTÓ NÉZET (2x2 mobilon, 4 egymás mellett asztali gépen) -->
+    <main class="max-w-5xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-7 flex-1 flex flex-col justify-center">
+        <div class="flex items-center justify-between mb-3.5 px-1">
+            <span class="text-xs font-medium text-bambu-muted flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-bambu-green shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/>
+                </svg>
+                Koppints egy tekercsre a szeletelő-levonáshoz vagy cseréhez
+            </span>
+            <span class="font-mono text-[11px] text-bambu-muted bg-bambu-surface px-2.5 py-0.5 rounded-lg border border-bambu-border">1.75 mm • 4-SLOT</span>
+        </div>
+
+        <!-- 4 Tekercs Rács -->
+        <div id="dryer-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Dinamikusan generált 4 tekercs kártya -->
+        </div>
+    </main>
+
+    <!-- ALSÓ NAVIGÁCIÓS SÁV (RAKTÁR & NAPLÓ) -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-bambu-surface/95 backdrop-blur-md border-t border-bambu-border">
+        <div class="max-w-5xl mx-auto px-3 h-16 grid grid-cols-2 gap-2 py-1.5">
+            <!-- 1. Raktár -->
+            <button onclick="openWarehouseModal()" class="flex items-center justify-center gap-2.5 rounded-2xl bg-bambu-card hover:bg-bambu-cardHover border border-bambu-border text-white transition active:scale-[0.98]">
+                <div class="relative">
+                    <svg class="w-5 h-5 text-bambu-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                    </svg>
+                </div>
+                <span class="text-xs sm:text-sm font-bold tracking-wide">Raktár</span>
+                <span id="nav-warehouse-badge" class="px-2 py-0.5 rounded-full bg-bambu-green text-white font-mono text-[11px] font-extrabold">0</span>
+            </button>
+
+            <!-- 2. Napló -->
+            <button onclick="openHistoryModal()" class="flex items-center justify-center gap-2.5 rounded-2xl bg-bambu-card hover:bg-bambu-cardHover border border-bambu-border text-white transition active:scale-[0.98]">
+                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="text-xs sm:text-sm font-bold tracking-wide">Napló</span>
+                <span id="nav-history-badge" class="px-2 py-0.5 rounded-full bg-bambu-bg border border-bambu-border text-bambu-muted font-mono text-[11px] font-bold">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- 1. MODAL: TEKERCS RÉSZLETEK & SZELETELŐ LEVONÁS                        -->
+    <!-- ===================================================================== -->
+    <div id="detail-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+        <div class="bg-bambu-surface border-t sm:border border-bambu-border rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl modal-animate">
+            <div class="flex items-center justify-between pb-4 border-b border-bambu-border">
+                <div class="flex items-center gap-2">
+                    <span id="det-slot-badge" class="px-2.5 py-1 rounded-lg bg-bambu-green/15 border border-bambu-green/40 font-mono text-xs font-extrabold text-bambu-green">SLOT 1</span>
+                    <span id="det-mat-badge" class="px-2.5 py-1 rounded-lg bg-bambu-card border border-bambu-border font-mono text-xs font-bold text-white">PLA</span>
+                </div>
+                <button onclick="closeDetailModal()" class="p-2 rounded-xl bg-bambu-card hover:bg-bambu-border text-gray-400 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Tekercs vizuál + Maradék adatok -->
+            <div class="flex items-center gap-4 py-5">
+                <div id="det-spool-svg" class="shrink-0"></div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="det-color-dot" class="w-3.5 h-3.5 rounded-full border border-white/30 shrink-0"></span>
+                        <h3 id="det-color-name" class="text-lg sm:text-xl font-extrabold text-white truncate">Matt Fekete</h3>
+                    </div>
+                    <p id="det-brand" class="text-xs text-bambu-muted truncate mb-3">Bambu PLA Basic</p>
+
+                    <div class="grid grid-cols-2 gap-2 bg-bambu-card border border-bambu-border rounded-2xl p-3">
+                        <div>
+                            <span class="block text-[10px] uppercase tracking-wider text-bambu-muted">Maradék súly</span>
+                            <span id="det-grams" class="font-mono text-lg sm:text-xl font-extrabold text-white">845 g</span>
+                            <span id="det-percent" class="block font-mono text-[11px] text-bambu-green">85% / 1000g</span>
+                        </div>
+                        <div class="border-l border-bambu-border pl-3">
+                            <span class="block text-[10px] uppercase tracking-wider text-bambu-muted">Maradék hossz</span>
+                            <span id="det-meters" class="font-mono text-lg sm:text-xl font-extrabold text-white">283.2 m</span>
+                            <span id="det-density-info" class="block font-mono text-[11px] text-bambu-muted">1.24 g/cm³</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Szeletelő fogyás levonás szekció -->
+            <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 mb-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <label class="text-xs font-bold uppercase tracking-wider text-white">Szeletelő fogyás levonása</label>
+                    <span class="text-[11px] text-bambu-muted">Élő g ↔ m váltás</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                    <div>
+                        <label class="block text-[11px] text-bambu-muted mb-1">Szeletelő (g)</label>
+                        <div class="relative">
+                            <input type="number" id="det-input-g" step="0.1" min="0" placeholder="0.0"
+                                oninput="syncDetailInputs('g')"
+                                onkeydown="if(event.key==='Enter') executeDeduction()"
+                                class="w-full bg-bambu-bg border border-bambu-border focus:border-bambu-green rounded-xl pl-3 pr-7 py-2.5 font-mono text-base font-bold text-white outline-none transition">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-bambu-muted">g</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-bambu-muted mb-1">Szeletelő (m)</label>
+                        <div class="relative">
+                            <input type="number" id="det-input-m" step="0.1" min="0" placeholder="0.0"
+                                oninput="syncDetailInputs('m')"
+                                onkeydown="if(event.key==='Enter') executeDeduction()"
+                                class="w-full bg-bambu-bg border border-bambu-border focus:border-bambu-green rounded-xl pl-3 pr-7 py-2.5 font-mono text-base font-bold text-white outline-none transition">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-bambu-muted">m</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gyorsgombok -->
+                <div class="grid grid-cols-4 gap-2 mb-3">
+                    <button type="button" onclick="addPresetGrams(10)" class="py-1.5 rounded-lg bg-bambu-bg hover:bg-bambu-border border border-bambu-border font-mono text-xs font-semibold text-gray-300 transition">+10g</button>
+                    <button type="button" onclick="addPresetGrams(25)" class="py-1.5 rounded-lg bg-bambu-bg hover:bg-bambu-border border border-bambu-border font-mono text-xs font-semibold text-gray-300 transition">+25g</button>
+                    <button type="button" onclick="addPresetGrams(50)" class="py-1.5 rounded-lg bg-bambu-bg hover:bg-bambu-border border border-bambu-border font-mono text-xs font-semibold text-gray-300 transition">+50g</button>
+                    <button type="button" onclick="addPresetGrams(100)" class="py-1.5 rounded-lg bg-bambu-bg hover:bg-bambu-border border border-bambu-border font-mono text-xs font-semibold text-gray-300 transition">+100g</button>
+                </div>
+
+                <button onclick="executeDeduction()" class="w-full py-3 rounded-xl bg-bambu-green hover:bg-bambu-greenHover text-white font-bold text-sm tracking-wide shadow-lg shadow-bambu-green/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                    Levonás a tekercsből
+                </button>
+            </div>
+
+            <!-- Inline Reset megerősítő panel -->
+            <div id="det-reset-confirm-box" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-2xl p-3.5 mb-4">
+                <p class="text-xs text-amber-200 font-medium mb-2.5">Elfogyott a tekercs, és újat tettél be? Visszaállítjuk <strong>1000 grammra</strong>.</p>
+                <div class="flex gap-2">
+                    <button onclick="hideResetConfirm()" class="flex-1 py-2 rounded-xl bg-bambu-bg text-xs font-semibold text-gray-300">Mégse</button>
+                    <button onclick="confirmDetailReset()" class="flex-1 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-black text-xs font-extrabold">Igen, Reset 1000g</button>
+                </div>
+            </div>
+
+            <!-- Tekercs műveletek -->
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="showResetConfirm()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-bambu-card hover:bg-amber-500/15 border border-bambu-border hover:border-amber-500/40 text-xs font-semibold text-amber-300 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Reset 1000g
+                </button>
+                <button onclick="openSlotSwapPicker()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-bambu-card hover:bg-bambu-border border border-bambu-border text-xs font-semibold text-white transition">
+                    <svg class="w-4 h-4 text-bambu-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                    Csere raktárból
+                </button>
+                <button onclick="unloadCurrentSlot()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-bambu-card hover:bg-red-500/15 border border-bambu-border hover:border-red-500/40 text-xs font-semibold text-red-300 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    Eltávolítás
+                </button>
+            </div>
+
+            <!-- Gyors slot csere választó -->
+            <div id="det-swap-panel" class="hidden mt-4 pt-4 border-t border-bambu-border">
+                <span class="block text-xs font-bold text-white mb-2">Válassz tekercset ebbe a slotba:</span>
+                <div id="det-swap-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+            </div>
+        </div>
     </div>
 
-    <div class="subbar">
-      <span>Koppints egy tekercsre a levonáshoz vagy cseréhez</span>
-      <span class="spec-box">1.75 mm • 4-SLOT</span>
+    <!-- ===================================================================== -->
+    <!-- 2. MODAL: RAKTÁR (ÖSSZES FILAMENT + ÚJ TEKERCS HOZZÁADÁSA)            -->
+    <!-- ===================================================================== -->
+    <div id="warehouse-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+        <div class="bg-bambu-surface border-t sm:border border-bambu-border rounded-t-3xl sm:rounded-3xl max-w-2xl w-full h-[88vh] sm:h-[82vh] flex flex-col shadow-2xl modal-animate">
+            <div class="p-5 border-b border-bambu-border flex items-center justify-between shrink-0">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-bambu-green"></span>
+                        Filament Raktár (Polc)
+                    </h2>
+                    <p id="wh-summary-text" class="text-xs text-bambu-muted mt-0.5">0 tekercs tárolva</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openSpoolFormModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-bambu-green hover:bg-bambu-greenHover text-white text-xs font-bold shadow-lg shadow-bambu-green/20 transition active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        Új filament
+                    </button>
+                    <button onclick="closeWarehouseModal()" class="p-2 rounded-xl bg-bambu-card hover:bg-bambu-border text-gray-400 hover:text-white transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Szűrő gombok -->
+            <div class="px-5 py-3 border-b border-bambu-border bg-bambu-bg/50 flex items-center gap-2 overflow-x-auto shrink-0">
+                <button onclick="setWhFilter('ALL')" id="wh-filter-ALL" class="wh-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-bambu-green text-white transition">Összes</button>
+                <button onclick="setWhFilter('PLA')" id="wh-filter-PLA" class="wh-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-bambu-card text-bambu-muted hover:text-white transition">PLA</button>
+                <button onclick="setWhFilter('PETG')" id="wh-filter-PETG" class="wh-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-bambu-card text-bambu-muted hover:text-white transition">PETG</button>
+                <button onclick="setWhFilter('IDLE')" id="wh-filter-IDLE" class="wh-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-bambu-card text-bambu-muted hover:text-white transition">Polcon lévő</button>
+            </div>
+
+            <!-- Raktár lista -->
+            <div id="warehouse-list" class="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1"></div>
+        </div>
     </div>
 
-    <div class="grid-2x2" id="slotsGrid"></div>
-    <div class="action-drawer" id="slotDrawer"></div>
+    <!-- ===================================================================== -->
+    <!-- 3. MODAL: ÚJ FILAMENT HOZZÁADÁSA / SZERKESZTÉSE                        -->
+    <!-- ===================================================================== -->
+    <div id="form-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-bambu-surface border border-bambu-border rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl modal-animate my-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-bambu-border mb-4">
+                <h3 id="form-modal-title" class="text-base sm:text-lg font-extrabold text-white">Új filament hozzáadása</h3>
+                <button onclick="closeSpoolFormModal()" class="p-1.5 rounded-xl bg-bambu-card text-gray-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
 
-    <div class="bottom-tabs">
-      <button type="button" class="tab-btn active" id="tabInv" onclick="switchTab('inv')">
-        <span>Raktár</span>
-        <span class="count-pill" id="invCount">0</span>
-      </button>
-      <button type="button" class="tab-btn" id="tabLog" onclick="switchTab('log')">
-        <span>Napló</span>
-        <span class="count-pill" id="logCount" style="background:#2b313d;color:#eef2f7;">0</span>
-      </button>
+            <form onsubmit="handleSpoolFormSubmit(event)" class="space-y-4">
+                <input type="hidden" id="form-spool-id">
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-bambu-muted mb-1.5">Anyagtípus</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="mat-btn-PLA" onclick="selectFormMaterial('PLA')" class="py-2.5 rounded-xl border-2 border-bambu-green bg-bambu-green/15 font-mono text-sm font-extrabold text-white transition">
+                            PLA <span class="block text-[10px] font-normal text-bambu-green">1.24 g/cm³</span>
+                        </button>
+                        <button type="button" id="mat-btn-PETG" onclick="selectFormMaterial('PETG')" class="py-2.5 rounded-xl border-2 border-bambu-border bg-bambu-card font-mono text-sm font-extrabold text-bambu-muted transition">
+                            PETG <span class="block text-[10px] font-normal">1.27 g/cm³</span>
+                        </button>
+                    </div>
+                    <input type="hidden" id="form-material" value="PLA">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-bambu-muted mb-1.5">Filament színe</label>
+                    <div id="color-swatches-grid" class="grid grid-cols-6 gap-2 mb-3"></div>
+                    <div class="flex items-center gap-2.5">
+                        <input type="color" id="form-color" value="#00AE42" class="w-12 h-11 rounded-xl bg-bambu-card border border-bambu-border cursor-pointer p-1 shrink-0">
+                        <input type="text" id="form-color-name" required placeholder="Szín neve (pl. Bambu Zöld)" value="Bambu Zöld"
+                            class="flex-1 bg-bambu-card border border-bambu-border focus:border-bambu-green rounded-xl px-3.5 py-2.5 text-sm font-medium text-white outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-bambu-muted mb-1.5">Márka / Típus</label>
+                        <input type="text" id="form-brand" placeholder="pl. Bambu Basic" value="Bambu Basic"
+                            class="w-full bg-bambu-card border border-bambu-border focus:border-bambu-green rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-bambu-muted mb-1.5">Súly (g)</label>
+                        <input type="number" id="form-weight" required min="0" max="2000" step="1" value="1000"
+                            class="w-full bg-bambu-card border border-bambu-border focus:border-bambu-green rounded-xl px-3 py-2.5 font-mono text-sm font-bold text-white outline-none">
+                    </div>
+                </div>
+
+                <div id="form-slot-wrapper">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-bambu-muted mb-1.5">Elhelyezés</label>
+                    <select id="form-slot-select" class="w-full bg-bambu-card border border-bambu-border focus:border-bambu-green rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <option value="">Raktárba (Polcra) teszem</option>
+                        <option value="0">Betöltés → Slot 1-be</option>
+                        <option value="1">Betöltés → Slot 2-be</option>
+                        <option value="2">Betöltés → Slot 3-ba</option>
+                        <option value="3">Betöltés → Slot 4-be</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeSpoolFormModal()" class="flex-1 py-3 rounded-xl bg-bambu-card hover:bg-bambu-border text-xs font-bold text-gray-300 transition">Mégse</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-bambu-green hover:bg-bambu-greenHover text-xs font-extrabold text-white shadow-lg shadow-bambu-green/20 transition">Mentés</button>
+                </div>
+            </form>
+        </div>
     </div>
 
-    <div class="panel" id="bottomPanel"></div>
-  </div>
+    <!-- ===================================================================== -->
+    <!-- 4. MODAL: NAPLÓ (UNDO) & JSON EXPORT / IMPORT                         -->
+    <!-- ===================================================================== -->
+    <div id="history-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+        <div class="bg-bambu-surface border-t sm:border border-bambu-border rounded-t-3xl sm:rounded-3xl max-w-xl w-full h-[85vh] sm:h-[80vh] flex flex-col shadow-2xl modal-animate">
+            <div class="p-5 border-b border-bambu-border flex items-center justify-between shrink-0">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white">Nyomtatási Napló & Mentés</h2>
+                    <p class="text-xs text-bambu-muted">Levonások visszavonása és JSON biztonsági mentés</p>
+                </div>
+                <button onclick="closeHistoryModal()" class="p-2 rounded-xl bg-bambu-card hover:bg-bambu-border text-gray-400 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
 
-  <script>
-    const KEY = "bambu_a1_2x2_fixed_v1";
+            <!-- JSON Export / Import sáv -->
+            <div class="p-4 bg-bambu-bg/60 border-b border-bambu-border shrink-0">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="exportJsonBackup()" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-bambu-card hover:bg-bambu-border border border-bambu-border text-xs font-bold text-white transition">
+                        <svg class="w-4 h-4 text-bambu-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Export JSON
+                    </button>
+                    <label class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-bambu-card hover:bg-bambu-border border border-bambu-border text-xs font-bold text-white cursor-pointer transition">
+                        <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        Import JSON
+                        <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
 
-    function createDefaultState() {
-      return {
-        selectedSlot: 0,
-        activeTab: "inv",
-        slots: [
-          { slot: 1, name: "Matt Fekete", mat: "PLA", color: "#22262e", grams: 845 },
-          { slot: 2, name: "Jade Fehér", mat: "PLA", color: "#f3f5f8", grams: 930 },
-          { slot: 3, name: "Narancs", mat: "PETG", color: "#ff6a13", grams: 740 },
-          { slot: 4, name: "Zöld", mat: "PLA", color: "#18b85a", grams: 680 }
-        ],
-        inventory: [
-          { id: 101, name: "Kék", mat: "PETG", color: "#2b7cff", grams: 1000 },
-          { id: 102, name: "Szürke", mat: "PLA", color: "#7d8592", grams: 1000 }
-        ],
-        logs: ["Rendszer kész — kattints egy slotra vagy gombra."]
-      };
-    }
+            <!-- Napló lista -->
+            <div id="history-list" class="p-4 space-y-2.5 overflow-y-auto flex-1"></div>
+        </div>
+    </div>
 
-    let state = loadState();
+    <!-- ===================================================================== -->
+    <!-- 5. MODAL: FELHŐ SZINKRONIZÁLÁS (PC ↔ MOBIL VALÓS IDEJŰ SZINKRON)       -->
+    <!-- ===================================================================== -->
+    <div id="sync-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+        <div class="bg-bambu-surface border-t sm:border border-bambu-border rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl modal-animate">
+            <div class="flex items-center justify-between pb-4 border-b border-bambu-border mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-bambu-green/15 border border-bambu-green/30 flex items-center justify-center text-bambu-green">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-white">Felhő Szinkronizálás</h3>
+                        <p class="text-[11px] text-bambu-muted">PC és mobil valós idejű összekötése</p>
+                    </div>
+                </div>
+                <button onclick="closeSyncModal()" class="p-2 rounded-xl bg-bambu-card hover:bg-bambu-border text-gray-400 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
 
-    function loadState() {
-      try {
-        const raw = window.localStorage.getItem(KEY);
-        if (!raw) return createDefaultState();
-        const p = JSON.parse(raw);
-        return {
-          selectedSlot: typeof p.selectedSlot === "number" ? p.selectedSlot : 0,
-          activeTab: p.activeTab === "log" ? "log" : "inv",
-          slots: Array.isArray(p.slots) && p.slots.length === 4 ? p.slots : createDefaultState().slots,
-          inventory: Array.isArray(p.inventory) ? p.inventory : [],
-          logs: Array.isArray(p.logs) ? p.logs : []
+            <!-- Aktuális kapcsolat állapota -->
+            <div id="sync-status-card" class="bg-bambu-card border border-bambu-border rounded-2xl p-4 mb-4">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-bambu-muted">Jelenlegi állapot</span>
+                    <span id="sync-badge-detail" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono text-[11px] font-bold">Csak helyi tárolás</span>
+                </div>
+                <p id="sync-desc-detail" class="text-xs text-gray-300 leading-relaxed mt-1">
+                    Válassz az alábbi két lehetőség közül, hogy a telefonod és a számítógéped élőben ugyanazt a filament készletet lássa.
+                </p>
+            </div>
+
+            <!-- 1. LEHETŐSÉG: KÖZÖS MŰHELY KÓD (Bejelentkezés nélkül is működik mindenhol!) -->
+            <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 mb-4">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-bambu-green"></span>
+                        1. Közös Műhely Kód (Ajánlott)
+                    </span>
+                    <span class="text-[10px] font-mono text-bambu-green bg-bambu-green/10 px-2 py-0.5 rounded">Fiók nélkül</span>
+                </div>
+                <p class="text-[11px] text-bambu-muted mb-3">
+                    Adj meg egy egyedi titkos kódot (pl. <code class="text-white">bambu-a1-tamas</code>). Ha mobilon és gépen is ugyanezt írod be, élőben szinkronizálnak!
+                </p>
+
+                <div class="flex gap-2 mb-2">
+                    <input type="text" id="workshop-code-input" placeholder="pl. bambu-a1-muhely-2026"
+                        class="flex-1 bg-bambu-bg border border-bambu-border focus:border-bambu-green rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none">
+                    <button type="button" onclick="generateRandomWorkshopCode()" title="Véletlen kód generálása"
+                        class="px-3 rounded-xl bg-bambu-bg hover:bg-bambu-border border border-bambu-border text-xs font-bold text-gray-300 transition">
+                        Új kód
+                    </button>
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="button" onclick="connectWithWorkshopCode()" class="flex-1 py-2.5 rounded-xl bg-bambu-green hover:bg-bambu-greenHover text-xs font-extrabold text-white shadow-lg shadow-bambu-green/20 transition">
+                        Csatlakozás kóddal
+                    </button>
+                    <button type="button" id="disconnect-code-btn" onclick="disconnectCloudSync()" class="hidden px-3.5 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-bold text-red-300 transition">
+                        Leválás
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. LEHETŐSÉG: GOOGLE FIÓKKAL VALÓ BELÉPÉS -->
+            <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                        2. Google-fiók szinkronizálás
+                    </span>
+                </div>
+                <p class="text-[11px] text-bambu-muted mb-3">
+                    Lépj be a Google-fiókoddal, és az adataid automatikusan a saját privát fiókodhoz kötődnek.
+                </p>
+                <div id="google-auth-area">
+                    <button type="button" onclick="signInWithGoogleAccount()" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-gray-100 text-gray-900 font-bold text-xs flex items-center justify-center gap-2.5 shadow transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                        </svg>
+                        Bejelentkezés Google-fiókkal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ALKALMAZÁS ÉS FIREBASE VALÓS IDEJŰ SZINKRON LOGIKA                    -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- KONSTANSOK ---
+        const STORAGE_KEY = 'bambu_a1_visual_dryer_v2';
+        const SYNC_CONFIG_KEY = 'bambu_a1_sync_config_v1';
+        const FILAMENT_DIAMETER_MM = 1.75;
+        const CROSS_SECTION_MM2 = Math.PI * Math.pow(FILAMENT_DIAMETER_MM / 2, 2);
+        const DENSITIES = { PLA: 1.24, PETG: 1.27 };
+
+        const COLOR_SWATCHES = [
+            { hex: '#1E2024', name: 'Matt Fekete' },
+            { hex: '#F8FAFC', name: 'Jade Fehér' },
+            { hex: '#00AE42', name: 'Bambu Zöld' },
+            { hex: '#EF4444', name: 'Tűzpiros' },
+            { hex: '#F97316', name: 'Narancs' },
+            { hex: '#EAB308', name: 'Napraforgó Sárga' },
+            { hex: '#2563EB', name: 'Óceán Kék' },
+            { hex: '#06B6D4', name: 'Cián Kék' },
+            { hex: '#8B5CF6', name: 'Lila' },
+            { hex: '#EC4899', name: 'Pink' },
+            { hex: '#9CA3AF', name: 'Ezüst Szürke' },
+            { hex: '#D1D5DB', name: 'Áttetsző' }
+        ];
+
+        const DEFAULT_DATA = {
+            updatedAt: 0,
+            spools: [
+                { id: 'sp-1', material: 'PLA', color: '#1E2024', colorName: 'Matt Fekete', brand: 'Bambu PLA Matte', weight: 845, maxWeight: 1000 },
+                { id: 'sp-2', material: 'PLA', color: '#F8FAFC', colorName: 'Jade Fehér', brand: 'Bambu PLA Basic', weight: 930, maxWeight: 1000 },
+                { id: 'sp-3', material: 'PETG', color: '#F97316', colorName: 'Narancs', brand: 'Creality CR-PETG', weight: 410, maxWeight: 1000 },
+                { id: 'sp-4', material: 'PLA', color: '#00AE42', colorName: 'Bambu Zöld', brand: 'Bambu PLA Basic', weight: 760, maxWeight: 1000 },
+                { id: 'sp-5', material: 'PETG', color: '#2563EB', colorName: 'Óceán Kék', brand: 'Sunlu PETG', weight: 1000, maxWeight: 1000 },
+                { id: 'sp-6', material: 'PLA', color: '#EF4444', colorName: 'Tűzpiros', brand: 'Bambu PLA Basic', weight: 180, maxWeight: 1000 }
+            ],
+            slots: ['sp-1', 'sp-2', 'sp-3', 'sp-4'],
+            history: [
+                {
+                    id: 'h-1',
+                    timestamp: new Date(Date.now() - 1000 * 60 * 95).toISOString(),
+                    spoolId: 'sp-1',
+                    spoolLabel: 'Matt Fekete (PLA)',
+                    color: '#1E2024',
+                    grams: 38.5,
+                    meters: 12.9
+                }
+            ]
         };
-      } catch (e) {
-        return createDefaultState();
-      }
-    }
 
-    function saveState() {
-      try {
-        window.localStorage.setItem(KEY, JSON.stringify(state));
-      } catch (e) {}
-      render();
-    }
+        let state = { updatedAt: 0, spools: [], slots: [null, null, null, null], history: [] };
+        let syncConfig = { mode: 'local', workshopCode: '' }; // mode: 'local' | 'code' | 'google'
+        let activeDetailSlotIndex = null;
+        let activeDetailSpoolId = null;
+        let warehouseFilter = 'ALL';
+        let pendingDeleteSpoolId = null;
+        let targetSlotForWarehouseLoad = null;
 
-    function pushLog(msg) {
-      const d = new Date();
-      const hh = String(d.getHours()).padStart(2, "0");
-      const mm = String(d.getMinutes()).padStart(2, "0");
-      state.logs.unshift("[" + hh + ":" + mm + "] " + msg);
-      state.logs = state.logs.slice(0, 25);
-    }
+        // Firebase változók
+        let firebaseAvailable = false;
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+        let unsubscribeSnapshot = null;
+        let isApplyingRemoteUpdate = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'bambu-a1-filament-app';
 
-    function selectSlot(i) {
-      state.selectedSlot = i;
-      saveState();
-    }
+        // =====================================================================
+        // FIREBASE INICIALIZÁLÁS & FELHŐ SZINKRONIZÁLÁS
+        // =====================================================================
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    updateCloudUI('local', 'Csak helyi mód (Offline)');
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                firebaseAvailable = true;
 
-    function adjustGrams(i, delta) {
-      const s = state.slots[i];
-      const next = Math.max(0, Math.min(2000, s.grams + delta));
-      const diff = next - s.grams;
-      s.grams = next;
-      if (diff !== 0) {
-        pushLog("SLOT " + s.slot + " (" + s.name + "): " + (diff > 0 ? "+" : "") + diff + " g -> " + s.grams + " g");
-      }
-      saveState();
-    }
+                // Elsődleges hitelesítés
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
 
-    function setFullSpool(i) {
-      const s = state.slots[i];
-      s.grams = 1000;
-      pushLog("SLOT " + s.slot + " (" + s.name + "): új 1000 g tekercs.");
-      saveState();
-    }
+                onAuthStateChanged(auth, async (user) => {
+                    currentUser = user;
+                    updateGoogleAuthUI();
 
-    function addInventory() {
-      const nameEl = document.getElementById("addName");
-      const matEl = document.getElementById("addMat");
-      const colorEl = document.getElementById("addColor");
-      const gramsEl = document.getElementById("addGrams");
-      if (!nameEl || !matEl || !colorEl || !gramsEl) return;
+                    // Ha korábban be volt állítva szinkron mód, újraindítjuk
+                    if (syncConfig.mode === 'google' && user && !user.isAnonymous) {
+                        await startCloudListener();
+                    } else if (syncConfig.mode === 'code' && syncConfig.workshopCode && user) {
+                        await startCloudListener();
+                    } else {
+                        updateCloudUI('local', 'Helyi mód');
+                    }
+                });
+            } catch (err) {
+                console.warn('Firebase nem elérhető, helyi tárolás használata:', err);
+                firebaseAvailable = false;
+                updateCloudUI('local', 'Helyi mód');
+            }
+        }
 
-      const name = nameEl.value.trim();
-      const grams = Number(gramsEl.value);
-      if (!name || !grams || grams <= 0) return;
+        function getActiveCloudDocRef() {
+            if (!db || !currentUser) return null;
+            if (syncConfig.mode === 'google' && !currentUser.isAnonymous) {
+                // Privát felhasználói útvonal
+                return doc(db, 'artifacts', appId, 'users', currentUser.uid, 'filament_data', 'state');
+            }
+            if (syncConfig.mode === 'code' && syncConfig.workshopCode) {
+                // Publikus megosztott műhely útvonal (kód alapján)
+                const safeCode = syncConfig.workshopCode.toLowerCase().replace(/[^a-z0-9-_]/g, '');
+                if (!safeCode) return null;
+                return doc(db, 'artifacts', appId, 'public', 'data', 'bambu_workshops', safeCode);
+            }
+            return null;
+        }
 
-      state.inventory.push({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        name: name,
-        mat: matEl.value,
-        color: colorEl.value,
-        grams: grams
-      });
-      nameEl.value = "";
-      pushLog("Raktár: +" + name + " (" + matEl.value + ", " + grams + " g)");
-      saveState();
-    }
+        async function startCloudListener() {
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
 
-    function swapWithSlot(invId, slotIdx) {
-      const invIdx = state.inventory.findIndex(function(x) { return x.id === invId; });
-      if (invIdx === -1) return;
-      const chosen = state.inventory[invIdx];
-      const current = state.slots[slotIdx];
+            const docRef = getActiveCloudDocRef();
+            if (!docRef) {
+                updateCloudUI('local', 'Helyi mód');
+                return;
+            }
 
-      state.slots[slotIdx] = {
-        slot: slotIdx + 1,
-        name: chosen.name,
-        mat: chosen.mat,
-        color: chosen.color,
-        grams: chosen.grams
-      };
+            updateCloudUI('syncing', 'Szinkron...');
 
-      if (current.grams > 5) {
-        state.inventory[invIdx] = {
-          id: Date.now() + Math.floor(Math.random() * 10000),
-          name: current.name,
-          mat: current.mat,
-          color: current.color,
-          grams: current.grams
+            try {
+                // Első csatlakozáskor megnézzük, van-e már adat a felhőben
+                const initialSnap = await getDoc(docRef);
+                if (initialSnap.exists()) {
+                    const remoteData = initialSnap.data();
+                    applyRemoteState(remoteData);
+                } else {
+                    // Ha üres a felhő, feltöltjük a jelenlegi helyi állapotot
+                    await pushStateToCloud();
+                }
+
+                // Élő figyelő indítása
+                unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
+                    if (!snap.exists()) return;
+                    const remoteData = snap.data();
+                    // Csak akkor írjuk felül a helyi képernyőt, ha újabb adat jött a felhőből
+                    if (remoteData && (remoteData.updatedAt || 0) > (state.updatedAt || 0)) {
+                        applyRemoteState(remoteData);
+                        showToast('Felhőből frissítve!', 'info');
+                    }
+                    const label = syncConfig.mode === 'google' ? 'Felhő aktív' : `Kód: ${syncConfig.workshopCode}`;
+                    updateCloudUI('connected', label);
+                }, (error) => {
+                    console.error('Firestore figyelő hiba:', error);
+                    updateCloudUI('local', 'Szinkron hiba');
+                });
+
+                const label = syncConfig.mode === 'google' ? 'Felhő aktív' : `Kód: ${syncConfig.workshopCode}`;
+                updateCloudUI('connected', label);
+            } catch (err) {
+                console.error('Felhő csatlakozási hiba:', err);
+                updateCloudUI('local', 'Helyi mód');
+                showToast('Nem sikerült csatlakozni a felhőhöz.', 'error');
+            }
+        }
+
+        function applyRemoteState(remoteData) {
+            isApplyingRemoteUpdate = true;
+            try {
+                state = {
+                    updatedAt: remoteData.updatedAt || Date.now(),
+                    spools: Array.isArray(remoteData.spools) ? remoteData.spools : [],
+                    slots: Array.isArray(remoteData.slots) && remoteData.slots.length === 4 ? remoteData.slots : [null, null, null, null],
+                    history: Array.isArray(remoteData.history) ? remoteData.history : []
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                renderAllUI();
+            } finally {
+                isApplyingRemoteUpdate = false;
+            }
+        }
+
+        async function pushStateToCloud() {
+            if (isApplyingRemoteUpdate) return;
+            const docRef = getActiveCloudDocRef();
+            if (!docRef) return;
+
+            try {
+                updateCloudUI('syncing', 'Mentés...');
+                await setDoc(docRef, {
+                    updatedAt: state.updatedAt,
+                    spools: state.spools,
+                    slots: state.slots,
+                    history: state.history
+                });
+                const label = syncConfig.mode === 'google' ? 'Felhő aktív' : `Kód: ${syncConfig.workshopCode}`;
+                updateCloudUI('connected', label);
+            } catch (err) {
+                console.error('Felhő mentési hiba:', err);
+                updateCloudUI('local', 'Offline mentve');
+            }
+        }
+
+        function updateCloudUI(status, text) {
+            const pill = document.getElementById('cloud-status-pill');
+            const dot = document.getElementById('cloud-status-dot');
+            const label = document.getElementById('cloud-status-text');
+            const badgeDetail = document.getElementById('sync-badge-detail');
+            const descDetail = document.getElementById('sync-desc-detail');
+            const disconnectBtn = document.getElementById('disconnect-code-btn');
+
+            if (label) label.textContent = text;
+
+            if (status === 'connected') {
+                pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-bambu-green/15 hover:bg-bambu-green/25 border border-bambu-green/40 text-bambu-green text-xs font-bold transition active:scale-95';
+                dot.className = 'w-2 h-2 rounded-full bg-bambu-green shadow-[0_0_8px_#00AE42]';
+                if (badgeDetail) {
+                    badgeDetail.className = 'px-2.5 py-0.5 rounded-full bg-bambu-green/20 text-bambu-green font-mono text-[11px] font-bold';
+                    badgeDetail.textContent = text;
+                }
+                if (descDetail) {
+                    descDetail.textContent = 'Élő felhő kapcsolat aktív! Minden változtatás azonnal megjelenik a többi összekötött eszközödön.';
+                }
+                if (disconnectBtn) disconnectBtn.classList.remove('hidden');
+            } else if (status === 'syncing') {
+                pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-500/15 border border-blue-500/40 text-blue-300 text-xs font-bold transition';
+                dot.className = 'w-2 h-2 rounded-full bg-blue-400 animate-ping';
+            } else {
+                pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition active:scale-95';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                if (badgeDetail) {
+                    badgeDetail.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono text-[11px] font-bold';
+                    badgeDetail.textContent = 'Csak helyi tárolás';
+                }
+                if (descDetail) {
+                    descDetail.textContent = 'Jelenleg csak erre az eszközre ment az alkalmazás. Add meg a Műhely Kódot vagy lépj be Google-fiókkal a szinkronizáláshoz.';
+                }
+                if (disconnectBtn) disconnectBtn.classList.add('hidden');
+            }
+        }
+
+        function updateGoogleAuthUI() {
+            const area = document.getElementById('google-auth-area');
+            if (!area) return;
+
+            if (currentUser && !currentUser.isAnonymous) {
+                area.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 bg-bambu-bg border border-bambu-border rounded-xl p-3">
+                        <div class="min-w-0">
+                            <span class="block text-xs font-bold text-white truncate">${currentUser.displayName || 'Google Felhasználó'}</span>
+                            <span class="block text-[11px] text-bambu-muted truncate">${currentUser.email || ''}</span>
+                        </div>
+                        <button type="button" onclick="signOutGoogleAccount()" class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-xs font-bold text-red-300 shrink-0">
+                            Kijelentkezés
+                        </button>
+                    </div>
+                `;
+            } else {
+                area.innerHTML = `
+                    <button type="button" onclick="signInWithGoogleAccount()" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-gray-100 text-gray-900 font-bold text-xs flex items-center justify-center gap-2.5 shadow transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                        </svg>
+                        Bejelentkezés Google-fiókkal
+                    </button>
+                `;
+            }
+        }
+
+        // --- SZINKRON MODAL MŰVELETEK ---
+        window.openSyncModal = function() {
+            document.getElementById('workshop-code-input').value = syncConfig.workshopCode || '';
+            updateGoogleAuthUI();
+            const modal = document.getElementById('sync-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         };
-      } else {
-        state.inventory.splice(invIdx, 1);
-      }
 
-      pushLog("Csere SLOT " + (slotIdx + 1) + ": " + chosen.name + " (" + chosen.grams + " g)");
-      saveState();
-    }
+        window.closeSyncModal = function() {
+            const modal = document.getElementById('sync-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
 
-    function removeInv(invId) {
-      const item = state.inventory.find(function(x) { return x.id === invId; });
-      state.inventory = state.inventory.filter(function(x) { return x.id !== invId; });
-      if (item) pushLog("Raktár: törölve " + item.name);
-      saveState();
-    }
+        window.generateRandomWorkshopCode = function() {
+            const rand = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('workshop-code-input').value = `bambu-a1-${rand}`;
+        };
 
-    function switchTab(tab) {
-      state.activeTab = tab;
-      saveState();
-    }
+        window.connectWithWorkshopCode = async function() {
+            const rawCode = document.getElementById('workshop-code-input').value.trim();
+            if (!rawCode || rawCode.length < 3) {
+                showToast('Adj meg legalább 3 karakter hosszú Műhely Kódot!', 'warning');
+                return;
+            }
+            if (!firebaseAvailable) {
+                showToast('Felhő kapcsolat ebben a környezetben nem érhető el.', 'error');
+                return;
+            }
 
-    function spoolBg(color) {
-      return "radial-gradient(circle, #1d2128 0 19%, " + color + " 20% 42%, #1d2128 43% 50%, " + color + " 51% 76%, #1d2128 77% 84%, " + color + " 85% 100%)";
-    }
+            syncConfig = { mode: 'code', workshopCode: rawCode };
+            localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+            await startCloudListener();
+            showToast(`Csatlakozva a(z) "${rawCode}" műhelyhez!`, 'success');
+        };
 
-    function render() {
-      const grid = document.getElementById("slotsGrid");
-      grid.innerHTML = state.slots.map(function(s, idx) {
-        const pct = Math.max(0, Math.min(100, Math.round((s.grams / 1000) * 100)));
-        const activeClass = state.selectedSlot === idx ? "selected" : "";
-        return (
-          '<div class="slot-card ' + activeClass + '" onclick="selectSlot(' + idx + ')">' +
-            '<div class="slot-top">' +
-              '<span class="slot-label">SLOT ' + s.slot + '</span>' +
-              '<span class="mat-badge">' + s.mat + '</span>' +
-            '</div>' +
-            '<div class="spool-ring-wrap">' +
-              '<div class="spool-ring" style="background:' + spoolBg(s.color) + '"></div>' +
-            '</div>' +
-            '<div class="color-row">' +
-              '<span class="swatch" style="background:' + s.color + '"></span>' +
-              '<span>' + s.name + '</span>' +
-            '</div>' +
-            '<div class="weight-row">' +
-              '<div class="grams">' + s.grams + ' <span>g</span></div>' +
-              '<div class="pct">' + pct + '%</div>' +
-            '</div>' +
-            '<div class="meter"><div style="width:' + pct + '%"></div></div>' +
-          '</div>'
-        );
-      }).join("");
+        window.disconnectCloudSync = function() {
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+            syncConfig = { mode: 'local', workshopCode: '' };
+            localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+            document.getElementById('workshop-code-input').value = '';
+            updateCloudUI('local', 'Helyi mód');
+            showToast('Felhő szinkron leállítva (helyi mód aktív).', 'info');
+        };
 
-      const cur = state.slots[state.selectedSlot] || state.slots[0];
-      const meters = ((cur.grams / 1000) * 335).toFixed(0);
-      document.getElementById("slotDrawer").innerHTML =
-        '<div class="drawer-head">' +
-          '<span>Kiválasztva: SLOT ' + cur.slot + ' — ' + cur.name + ' (' + cur.mat + ')</span>' +
-          '<span class="muted">~' + meters + ' m</span>' +
-        '</div>' +
-        '<div class="btn-row">' +
-          '<button type="button" onclick="adjustGrams(' + state.selectedSlot + ', -10)">-10 g</button>' +
-          '<button type="button" onclick="adjustGrams(' + state.selectedSlot + ', -25)">-25 g</button>' +
-          '<button type="button" onclick="adjustGrams(' + state.selectedSlot + ', -100)">-100 g</button>' +
-          '<button type="button" onclick="adjustGrams(' + state.selectedSlot + ', 50)">+50 g</button>' +
-          '<button type="button" class="primary" onclick="setFullSpool(' + state.selectedSlot + ')">Új 1000 g</button>' +
-        '</div>';
+        window.signInWithGoogleAccount = async function() {
+            if (!firebaseAvailable || !auth) {
+                showToast('Google belépés ebben a környezetben nem érhető el. Használd a Műhely Kódot!', 'warning');
+                return;
+            }
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+                syncConfig = { mode: 'google', workshopCode: '' };
+                localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+                await startCloudListener();
+                showToast('Sikeres Google bejelentkezés és szinkron!', 'success');
+            } catch (err) {
+                console.warn('Google popup hiba:', err);
+                showToast('A Google belépés nem sikerült (pl. iFrame korlátozás miatt). Használd az 1-es Műhely Kódot!', 'warning');
+            }
+        };
 
-      document.getElementById("invCount").textContent = String(state.inventory.length);
-      document.getElementById("logCount").textContent = String(state.logs.length);
-      document.getElementById("tabInv").classList.toggle("active", state.activeTab === "inv");
-      document.getElementById("tabLog").classList.toggle("active", state.activeTab === "log");
+        window.signOutGoogleAccount = async function() {
+            if (!auth) return;
+            try {
+                await signOut(auth);
+                await signInAnonymously(auth);
+                disconnectCloudSync();
+            } catch (err) {
+                console.error(err);
+            }
+        };
 
-      const panel = document.getElementById("bottomPanel");
-      if (state.activeTab === "inv") {
-        const listHtml = state.inventory.length
-          ? state.inventory.map(function(item) {
-              return (
-                '<div class="inv-row">' +
-                  '<div>' +
-                    '<span class="swatch" style="background:' + item.color + ';display:inline-block;margin-right:6px;"></span>' +
-                    '<strong>' + item.name + '</strong> <span class="muted">(' + item.mat + ' • ' + item.grams + ' g)</span>' +
-                  '</div>' +
-                  '<div class="btn-row">' +
-                    '<button type="button" onclick="swapWithSlot(' + item.id + ', 0)">S1</button>' +
-                    '<button type="button" onclick="swapWithSlot(' + item.id + ', 1)">S2</button>' +
-                    '<button type="button" onclick="swapWithSlot(' + item.id + ', 2)">S3</button>' +
-                    '<button type="button" onclick="swapWithSlot(' + item.id + ', 3)">S4</button>' +
-                    '<button type="button" class="danger" onclick="removeInv(' + item.id + ')">Törlés</button>' +
-                  '</div>' +
-                '</div>'
-              );
-            }).join("")
-          : '<div class="muted">Nincs külön tekercs a raktárban.</div>';
+        // =====================================================================
+        // KALKULÁCIÓS FÜGGVÉNYEK (1.75 mm filament)
+        // =====================================================================
+        function getDensity(material) {
+            return DENSITIES[material] || DENSITIES.PLA;
+        }
 
-        panel.innerHTML =
-          '<div class="form-grid">' +
-            '<input type="text" id="addName" placeholder="Szín neve (pl. Sárga)" style="flex:1;min-width:130px" />' +
-            '<select id="addMat"><option value="PLA">PLA</option><option value="PETG">PETG</option></select>' +
-            '<input type="color" id="addColor" value="#f5c400" />' +
-            '<input type="number" id="addGrams" value="1000" min="1" max="5000" style="width:85px" />' +
-            '<button type="button" class="primary" onclick="addInventory()">+ Raktárba</button>' +
-          '</div>' +
-          listHtml;
-      } else {
-        panel.innerHTML = state.logs.length
-          ? state.logs.map(function(line) { return '<div class="log-item">' + line + '</div>'; }).join("")
-          : '<div class="muted">Még nincs bejegyzés a naplóban.</div>';
-      }
-    }
+        function gramsToMeters(grams, material) {
+            const density = getDensity(material);
+            return grams / (density * CROSS_SECTION_MM2);
+        }
 
-    render();
-  </script>
+        function metersToGrams(meters, material) {
+            const density = getDensity(material);
+            return meters * density * CROSS_SECTION_MM2;
+        }
+
+        // =====================================================================
+        // HELYI ÉS FELHŐS ÁLLAPOT MENTÉS / BETÖLTÉS
+        // =====================================================================
+        function loadLocalState() {
+            try {
+                const savedSync = localStorage.getItem(SYNC_CONFIG_KEY);
+                if (savedSync) syncConfig = JSON.parse(savedSync);
+
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.updatedAt = parsed.updatedAt || Date.now();
+                    state.spools = Array.isArray(parsed.spools) ? parsed.spools : [];
+                    state.slots = Array.isArray(parsed.slots) && parsed.slots.length === 4 ? parsed.slots : [null, null, null, null];
+                    state.history = Array.isArray(parsed.history) ? parsed.history : [];
+                } else {
+                    state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    state.updatedAt = Date.now();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                }
+            } catch (err) {
+                state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                state.updatedAt = Date.now();
+            }
+        }
+
+        function saveAppState() {
+            state.updatedAt = Date.now();
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                showToast('Hiba a helyi mentés során!', 'error');
+            }
+            updateGlobalBadges();
+            pushStateToCloud();
+        }
+
+        function updateGlobalBadges() {
+            let activeGrams = 0;
+            state.slots.forEach(id => {
+                const sp = state.spools.find(s => s.id === id);
+                if (sp) activeGrams += Number(sp.weight || 0);
+            });
+            document.getElementById('header-active-weight').textContent = `${Math.round(activeGrams)} g`;
+            document.getElementById('nav-warehouse-badge').textContent = state.spools.length;
+            document.getElementById('nav-history-badge').textContent = state.history.length;
+        }
+
+        // =====================================================================
+        // DINAMIKUS SVG TEKERCS GENERÁTOR
+        // =====================================================================
+        function isColorLight(hex) {
+            if (!hex) return false;
+            const clean = hex.replace('#', '');
+            if (clean.length !== 6) return false;
+            const r = parseInt(clean.substr(0, 2), 16);
+            const g = parseInt(clean.substr(2, 2), 16);
+            const b = parseInt(clean.substr(4, 2), 16);
+            return ((r * 299 + g * 587 + b * 114) / 1000) > 195;
+        }
+
+        function createDynamicSpoolSVG(spool, sizeClasses = "w-24 h-24 sm:w-28 sm:h-28") {
+            const maxW = spool.maxWeight || 1000;
+            const ratio = Math.max(0, Math.min(1, spool.weight / maxW));
+
+            const innerR = 17.5;
+            const maxOuterR = 42;
+            const currentOuterR = innerR + (maxOuterR - innerR) * ratio;
+
+            const isVeryLight = isColorLight(spool.color);
+            const ringStroke = isVeryLight ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.18)';
+
+            let grooves = '';
+            for (let r = innerR + 3.5; r < currentOuterR - 1.5; r += 4) {
+                grooves += `<circle cx="50" cy="50" r="${r.toFixed(1)}" fill="none" stroke="${isVeryLight ? 'rgba(0,0,0,0.09)' : 'rgba(0,0,0,0.25)'}" stroke-width="0.9"/>`;
+            }
+
+            return `
+                <svg class="${sizeClasses} drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)]" viewBox="0 0 100 100">
+                    <defs>
+                        <radialGradient id="flangeGrad-${spool.id}" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#323844"/>
+                            <stop offset="100%" stop-color="#191C22"/>
+                        </radialGradient>
+                        <radialGradient id="filamentShade-${spool.id}" cx="40%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+                            <stop offset="65%" stop-color="#000000" stop-opacity="0"/>
+                            <stop offset="100%" stop-color="#000000" stop-opacity="0.32"/>
+                        </radialGradient>
+                    </defs>
+
+                    <circle cx="50" cy="50" r="47" fill="url(#flangeGrad-${spool.id})" stroke="#3E4654" stroke-width="1.5"/>
+                    <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+                    <g class="spool-winding">
+                        ${ratio > 0.005 ? `
+                            <circle cx="50" cy="50" r="${currentOuterR.toFixed(2)}" fill="${spool.color}" stroke="${ringStroke}" stroke-width="1"/>
+                            ${grooves}
+                            <circle cx="50" cy="50" r="${currentOuterR.toFixed(2)}" fill="url(#filamentShade-${spool.id})"/>
+                        ` : ''}
+                    </g>
+
+                    <circle cx="50" cy="50" r="46.5" fill="none" stroke="#2B313C" stroke-width="3"/>
+                    <g stroke="#2B313C" stroke-width="2.2" opacity="0.85">
+                        <line x1="50" y1="4" x2="50" y2="17"/>
+                        <line x1="50" y1="83" x2="50" y2="96"/>
+                        <line x1="4" y1="50" x2="17" y2="50"/>
+                        <line x1="83" y1="50" x2="96" y2="50"/>
+                    </g>
+
+                    <circle cx="50" cy="50" r="${innerR}" fill="#14171C" stroke="#3F4756" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="8" fill="#0B0D10" stroke="#2D333F" stroke-width="1.5"/>
+                    <rect x="47" y="36" width="6" height="3" rx="1" fill="#00AE42" opacity="0.85"/>
+                </svg>
+            `;
+        }
+
+        // =====================================================================
+        // FŐKÉPERNYŐ RENDERELÉSE (4 TEKERCS)
+        // =====================================================================
+        function renderDryerGrid() {
+            const grid = document.getElementById('dryer-grid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < 4; i++) {
+                const spoolId = state.slots[i];
+                const spool = state.spools.find(s => s.id === spoolId);
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => handleSlotClick(i);
+
+                if (!spool) {
+                    card.className = 'group bg-bambu-surface/60 hover:bg-bambu-card border-2 border-dashed border-bambu-border hover:border-bambu-green/60 rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-between min-h-[225px] sm:min-h-[265px] transition active:scale-[0.98] text-center';
+                    card.innerHTML = `
+                        <div class="w-full flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-md bg-bambu-card border border-bambu-border font-mono text-[11px] font-bold text-bambu-muted">SLOT ${i + 1}</span>
+                            <span class="text-[10px] font-mono uppercase text-gray-500">ÜRES</span>
+                        </div>
+
+                        <div class="my-3 w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-dashed border-gray-700 group-hover:border-bambu-green/60 flex items-center justify-center transition">
+                            <svg class="w-8 h-8 text-gray-600 group-hover:text-bambu-green transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                            </svg>
+                        </div>
+
+                        <div class="w-full">
+                            <span class="inline-block px-3 py-1.5 rounded-xl bg-bambu-card group-hover:bg-bambu-green text-xs font-bold text-gray-300 group-hover:text-white transition">
+                                + Tekercs betöltése
+                            </span>
+                        </div>
+                    `;
+                } else {
+                    const maxW = spool.maxWeight || 1000;
+                    const percent = Math.max(0, Math.min(100, (spool.weight / maxW) * 100));
+                    let barColor = 'bg-bambu-green';
+                    let textAccent = 'text-white';
+                    if (percent <= 10) {
+                        barColor = 'bg-red-500';
+                        textAccent = 'text-red-400';
+                    } else if (percent <= 25) {
+                        barColor = 'bg-amber-500';
+                        textAccent = 'text-amber-300';
+                    }
+
+                    card.className = 'spool-card bg-bambu-card hover:bg-bambu-cardHover border border-bambu-border hover:border-bambu-green/70 rounded-3xl p-3.5 sm:p-5 flex flex-col items-center justify-between min-h-[225px] sm:min-h-[265px] shadow-xl transition active:scale-[0.98] text-left';
+                    card.innerHTML = `
+                        <div class="w-full flex items-center justify-between gap-1">
+                            <span class="px-2 py-0.5 rounded-md bg-bambu-bg border border-bambu-border font-mono text-[11px] font-extrabold text-bambu-green">
+                                SLOT ${i + 1}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-md bg-bambu-bg border border-bambu-border font-mono text-[11px] font-extrabold text-white">
+                                ${spool.material}
+                            </span>
+                        </div>
+
+                        <div class="my-2 flex items-center justify-center">
+                            ${createDynamicSpoolSVG(spool, 'w-24 h-24 sm:w-28 sm:h-28')}
+                        </div>
+
+                        <div class="w-full">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-white/25" style="background:${spool.color}"></span>
+                                <span class="text-xs sm:text-sm font-bold text-white truncate">${spool.colorName}</span>
+                            </div>
+
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="font-mono text-base sm:text-lg font-extrabold ${textAccent}">${Math.round(spool.weight)} g</span>
+                                <span class="font-mono text-[11px] text-bambu-muted">${Math.round(percent)}%</span>
+                            </div>
+
+                            <div class="w-full h-1.5 bg-bambu-bg rounded-full overflow-hidden">
+                                <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${percent}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                grid.appendChild(card);
+            }
+        }
+
+        // =====================================================================
+        // TEKERCS KATTINTÁS & RÉSZLETES MODAL
+        // =====================================================================
+        function handleSlotClick(slotIndex) {
+            const spoolId = state.slots[slotIndex];
+            if (!spoolId) {
+                openWarehouseModal(slotIndex);
+                return;
+            }
+            openDetailModal(slotIndex, spoolId);
+        }
+
+        function openDetailModal(slotIndex, spoolId) {
+            const spool = state.spools.find(s => s.id === spoolId);
+            if (!spool) return;
+
+            activeDetailSlotIndex = slotIndex;
+            activeDetailSpoolId = spoolId;
+
+            const maxW = spool.maxWeight || 1000;
+            const percent = Math.max(0, Math.min(100, (spool.weight / maxW) * 100));
+            const meters = gramsToMeters(spool.weight, spool.material);
+            const density = getDensity(spool.material);
+
+            document.getElementById('det-slot-badge').textContent = `SLOT ${slotIndex + 1}`;
+            document.getElementById('det-mat-badge').textContent = spool.material;
+            document.getElementById('det-spool-svg').innerHTML = createDynamicSpoolSVG(spool, 'w-24 h-24 sm:w-28 sm:h-28');
+            document.getElementById('det-color-dot').style.background = spool.color;
+            document.getElementById('det-color-name').textContent = spool.colorName;
+            document.getElementById('det-brand').textContent = spool.brand || 'Bambu Filament';
+            document.getElementById('det-grams').textContent = `${spool.weight.toFixed(1)} g`;
+            document.getElementById('det-percent').textContent = `${Math.round(percent)}% / ${maxW}g`;
+            document.getElementById('det-meters').textContent = `${meters.toFixed(1)} m`;
+            document.getElementById('det-density-info').textContent = `${density} g/cm³`;
+
+            document.getElementById('det-input-g').value = '';
+            document.getElementById('det-input-m').value = '';
+            hideResetConfirm();
+            document.getElementById('det-swap-panel').classList.add('hidden');
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        window.closeDetailModal = function() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeDetailSlotIndex = null;
+            activeDetailSpoolId = null;
+        };
+
+        window.syncDetailInputs = function(source) {
+            const spool = state.spools.find(s => s.id === activeDetailSpoolId);
+            if (!spool) return;
+
+            const gInput = document.getElementById('det-input-g');
+            const mInput = document.getElementById('det-input-m');
+
+            if (source === 'g') {
+                const gVal = parseFloat(gInput.value);
+                mInput.value = (!isNaN(gVal) && gVal >= 0) ? gramsToMeters(gVal, spool.material).toFixed(2) : '';
+            } else {
+                const mVal = parseFloat(mInput.value);
+                gInput.value = (!isNaN(mVal) && mVal >= 0) ? metersToGrams(mVal, spool.material).toFixed(1) : '';
+            }
+        };
+
+        window.addPresetGrams = function(amount) {
+            const gInput = document.getElementById('det-input-g');
+            const current = parseFloat(gInput.value) || 0;
+            gInput.value = (current + amount).toFixed(1);
+            syncDetailInputs('g');
+        };
+
+        window.executeDeduction = function() {
+            const spool = state.spools.find(s => s.id === activeDetailSpoolId);
+            if (!spool) return;
+
+            const gInput = document.getElementById('det-input-g');
+            const gramsUsed = parseFloat(gInput.value);
+
+            if (isNaN(gramsUsed) || gramsUsed <= 0) {
+                showToast('Írj be egy 0-nál nagyobb gramm vagy méter értéket!', 'warning');
+                gInput.focus();
+                return;
+            }
+
+            const metersUsed = gramsToMeters(gramsUsed, spool.material);
+            spool.weight = Math.max(0, Number((spool.weight - gramsUsed).toFixed(1)));
+
+            state.history.unshift({
+                id: 'h-' + Date.now(),
+                timestamp: new Date().toISOString(),
+                spoolId: spool.id,
+                spoolLabel: `${spool.colorName} (${spool.material})`,
+                color: spool.color,
+                grams: Number(gramsUsed.toFixed(1)),
+                meters: Number(metersUsed.toFixed(2))
+            });
+            if (state.history.length > 50) state.history.pop();
+
+            saveAppState();
+            renderDryerGrid();
+
+            if (spool.weight === 0) {
+                showToast(`A(z) ${spool.colorName} tekercs elfogyott! Használd a Reset 1000g gombot.`, 'warning');
+            } else {
+                showToast(`-${gramsUsed.toFixed(1)}g (-${metersUsed.toFixed(1)}m) levonva!`, 'success');
+            }
+
+            openDetailModal(activeDetailSlotIndex, spool.id);
+        };
+
+        window.showResetConfirm = function() {
+            document.getElementById('det-reset-confirm-box').classList.remove('hidden');
+        };
+        window.hideResetConfirm = function() {
+            document.getElementById('det-reset-confirm-box').classList.add('hidden');
+        };
+        window.confirmDetailReset = function() {
+            const spool = state.spools.find(s => s.id === activeDetailSpoolId);
+            if (!spool) return;
+            spool.weight = 1000;
+            spool.maxWeight = 1000;
+            saveAppState();
+            renderDryerGrid();
+            openDetailModal(activeDetailSlotIndex, spool.id);
+            showToast(`${spool.colorName} visszaállítva 1000 grammra!`, 'success');
+        };
+
+        window.openSlotSwapPicker = function() {
+            const panel = document.getElementById('det-swap-panel');
+            const list = document.getElementById('det-swap-list');
+            panel.classList.toggle('hidden');
+            if (panel.classList.contains('hidden')) return;
+
+            const availableSpools = state.spools.filter(s => s.id !== activeDetailSpoolId);
+            if (availableSpools.length === 0) {
+                list.innerHTML = `<p class="text-xs text-bambu-muted py-2">Nincs másik tekercs a raktárban.</p>`;
+                return;
+            }
+
+            list.innerHTML = availableSpools.map(sp => {
+                const inSlot = state.slots.indexOf(sp.id);
+                const badge = inSlot !== -1 ? `<span class="text-[10px] font-mono text-amber-400">Slot ${inSlot + 1}-ből</span>` : `<span class="text-[10px] text-bambu-green">Polcon</span>`;
+                return `
+                    <button type="button" onclick="swapIntoActiveSlot('${sp.id}')" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-bambu-card hover:bg-bambu-border border border-bambu-border text-left transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/20" style="background:${sp.color}"></span>
+                            <div class="truncate">
+                                <span class="text-xs font-bold text-white">${sp.colorName}</span>
+                                <span class="text-[11px] font-mono text-bambu-muted ml-1">[${sp.material}]</span>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0 ml-2">
+                            <span class="block font-mono text-xs font-bold text-white">${Math.round(sp.weight)}g</span>
+                            ${badge}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        };
+
+        window.swapIntoActiveSlot = function(newSpoolId) {
+            if (activeDetailSlotIndex === null) return;
+            const oldSlotOfNew = state.slots.indexOf(newSpoolId);
+            const currentSpoolInTarget = state.slots[activeDetailSlotIndex];
+
+            if (oldSlotOfNew !== -1) {
+                state.slots[oldSlotOfNew] = currentSpoolInTarget;
+            }
+            state.slots[activeDetailSlotIndex] = newSpoolId;
+
+            saveAppState();
+            renderDryerGrid();
+            openDetailModal(activeDetailSlotIndex, newSpoolId);
+            showToast('Tekercs kicserélve!', 'success');
+        };
+
+        window.unloadCurrentSlot = function() {
+            if (activeDetailSlotIndex === null) return;
+            state.slots[activeDetailSlotIndex] = null;
+            saveAppState();
+            renderDryerGrid();
+            closeDetailModal();
+            showToast('Tekercs eltávolítva a szárítóból.', 'info');
+        };
+
+        // =====================================================================
+        // RAKTÁR MODAL & SZŰRÉS
+        // =====================================================================
+        window.openWarehouseModal = function(targetSlot = null) {
+            targetSlotForWarehouseLoad = typeof targetSlot === 'number' ? targetSlot : null;
+            pendingDeleteSpoolId = null;
+            renderWarehouseList();
+            const modal = document.getElementById('warehouse-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeWarehouseModal = function() {
+            const modal = document.getElementById('warehouse-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            targetSlotForWarehouseLoad = null;
+        };
+
+        window.setWhFilter = function(filter) {
+            warehouseFilter = filter;
+            document.querySelectorAll('.wh-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-bambu-green', 'text-white');
+                btn.classList.add('bg-bambu-card', 'text-bambu-muted');
+            });
+            const activeBtn = document.getElementById(`wh-filter-${filter}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-bambu-green', 'text-white');
+                activeBtn.classList.remove('bg-bambu-card', 'text-bambu-muted');
+            }
+            renderWarehouseList();
+        };
+
+        function renderWarehouseList() {
+            const container = document.getElementById('warehouse-list');
+            const totalGrams = state.spools.reduce((acc, s) => acc + Number(s.weight || 0), 0);
+            document.getElementById('wh-summary-text').textContent = `${state.spools.length} tekercs • Összesen ${Math.round(totalGrams)} g (${(totalGrams / 1000).toFixed(2)} kg)`;
+
+            let list = state.spools;
+            if (warehouseFilter === 'PLA') list = list.filter(s => s.material === 'PLA');
+            if (warehouseFilter === 'PETG') list = list.filter(s => s.material === 'PETG');
+            if (warehouseFilter === 'IDLE') list = list.filter(s => !state.slots.includes(s.id));
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="py-12 text-center border border-dashed border-bambu-border rounded-2xl">
+                        <p class="text-sm text-bambu-muted mb-3">Nincs a szűrésnek megfelelő filament.</p>
+                        <button onclick="openSpoolFormModal()" class="px-4 py-2 rounded-xl bg-bambu-green text-xs font-bold text-white">+ Új filament hozzáadása</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(sp => {
+                const slotIdx = state.slots.indexOf(sp.id);
+                const meters = gramsToMeters(sp.weight, sp.material);
+                const percent = Math.max(0, Math.min(100, (sp.weight / (sp.maxWeight || 1000)) * 100));
+                const isConfirmingDelete = pendingDeleteSpoolId === sp.id;
+
+                return `
+                    <div class="bg-bambu-card border border-bambu-border rounded-2xl p-3.5 transition">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                ${createDynamicSpoolSVG(sp, 'w-12 h-12 shrink-0')}
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="px-2 py-0.5 rounded bg-bambu-bg border border-bambu-border font-mono text-[10px] font-extrabold text-white">${sp.material}</span>
+                                        ${slotIdx !== -1
+                                            ? `<span class="px-2 py-0.5 rounded bg-bambu-green/20 text-bambu-green font-mono text-[10px] font-extrabold">Slot ${slotIdx + 1}-ben</span>`
+                                            : `<span class="text-[11px] text-bambu-muted">Polcon</span>`
+                                        }
+                                    </div>
+                                    <h4 class="text-sm font-extrabold text-white truncate mt-1">${sp.colorName}</h4>
+                                    <p class="text-xs text-bambu-muted truncate">${sp.brand || ''}</p>
+                                </div>
+                            </div>
+
+                            <div class="text-right shrink-0">
+                                <span class="block font-mono text-sm sm:text-base font-extrabold text-white">${Math.round(sp.weight)} g</span>
+                                <span class="block font-mono text-[11px] text-bambu-muted">~${meters.toFixed(1)} m (${Math.round(percent)}%)</span>
+                            </div>
+                        </div>
+
+                        ${isConfirmingDelete ? `
+                            <div class="mt-3 pt-2.5 border-t border-red-500/30 flex items-center justify-between gap-2">
+                                <span class="text-xs text-red-300 font-medium">Biztosan törlöd?</span>
+                                <div class="flex gap-2">
+                                    <button onclick="cancelDeleteSpool()" class="px-3 py-1 rounded-lg bg-bambu-bg text-xs text-gray-300">Mégse</button>
+                                    <button onclick="executeDeleteSpool('${sp.id}')" class="px-3 py-1 rounded-lg bg-red-600 text-xs font-bold text-white">Törlés</button>
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="mt-3 pt-2.5 border-t border-bambu-border/70 flex items-center justify-between gap-2">
+                                ${targetSlotForWarehouseLoad !== null ? `
+                                    <button onclick="loadSpoolToSlot('${sp.id}', ${targetSlotForWarehouseLoad})" class="flex-1 py-1.5 px-3 rounded-xl bg-bambu-green hover:bg-bambu-greenHover text-xs font-extrabold text-white transition">
+                                        Betöltés → Slot ${targetSlotForWarehouseLoad + 1}-be
+                                    </button>
+                                ` : `
+                                    <select onchange="if(this.value !== '') { loadSpoolToSlot('${sp.id}', parseInt(this.value)); this.value=''; }"
+                                        class="flex-1 bg-bambu-bg hover:bg-bambu-border border border-bambu-border rounded-xl px-2.5 py-1.5 text-xs font-semibold text-gray-200 outline-none cursor-pointer">
+                                        <option value="">Betöltés Slotba...</option>
+                                        <option value="0">→ Slot 1-be</option>
+                                        <option value="1">→ Slot 2-be</option>
+                                        <option value="2">→ Slot 3-ba</option>
+                                        <option value="3">→ Slot 4-be</option>
+                                    </select>
+                                `}
+
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button onclick="openSpoolFormModal('${sp.id}')" title="Szerkesztés" class="p-2 rounded-xl bg-bambu-bg hover:bg-bambu-border text-gray-300 hover:text-white transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                    </button>
+                                    <button onclick="requestDeleteSpool('${sp.id}')" title="Törlés" class="p-2 rounded-xl bg-bambu-bg hover:bg-red-500/20 text-gray-400 hover:text-red-400 transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.loadSpoolToSlot = function(spoolId, slotIndex) {
+            const existingIdx = state.slots.indexOf(spoolId);
+            if (existingIdx !== -1) state.slots[existingIdx] = null;
+            state.slots[slotIndex] = spoolId;
+
+            saveAppState();
+            renderDryerGrid();
+            renderWarehouseList();
+            showToast(`Tekercs betöltve a Slot ${slotIndex + 1} helyre!`, 'success');
+
+            if (targetSlotForWarehouseLoad !== null) {
+                closeWarehouseModal();
+            }
+        };
+
+        window.requestDeleteSpool = function(spoolId) {
+            pendingDeleteSpoolId = spoolId;
+            renderWarehouseList();
+        };
+        window.cancelDeleteSpool = function() {
+            pendingDeleteSpoolId = null;
+            renderWarehouseList();
+        };
+        window.executeDeleteSpool = function(spoolId) {
+            state.spools = state.spools.filter(s => s.id !== spoolId);
+            state.slots = state.slots.map(id => id === spoolId ? null : id);
+            pendingDeleteSpoolId = null;
+            saveAppState();
+            renderDryerGrid();
+            renderWarehouseList();
+            showToast('Filament törölve a raktárból.', 'info');
+        };
+
+        // =====================================================================
+        // ÚJ FILAMENT HOZZÁADÁSA / SZERKESZTÉSE
+        // =====================================================================
+        function initColorSwatches() {
+            const grid = document.getElementById('color-swatches-grid');
+            grid.innerHTML = COLOR_SWATCHES.map(sw => `
+                <button type="button" onclick="pickSwatch('${sw.hex}', '${sw.name}')" title="${sw.name}"
+                    class="h-8 rounded-lg border border-white/20 shadow-sm transition transform hover:scale-105 active:scale-95"
+                    style="background:${sw.hex}">
+                </button>
+            `).join('');
+        }
+
+        window.pickSwatch = function(hex, name) {
+            document.getElementById('form-color').value = hex;
+            document.getElementById('form-color-name').value = name;
+        };
+
+        window.selectFormMaterial = function(mat) {
+            document.getElementById('form-material').value = mat;
+            const plaBtn = document.getElementById('mat-btn-PLA');
+            const petgBtn = document.getElementById('mat-btn-PETG');
+
+            if (mat === 'PLA') {
+                plaBtn.className = 'py-2.5 rounded-xl border-2 border-bambu-green bg-bambu-green/15 font-mono text-sm font-extrabold text-white transition';
+                petgBtn.className = 'py-2.5 rounded-xl border-2 border-bambu-border bg-bambu-card font-mono text-sm font-extrabold text-bambu-muted transition';
+            } else {
+                petgBtn.className = 'py-2.5 rounded-xl border-2 border-bambu-green bg-bambu-green/15 font-mono text-sm font-extrabold text-white transition';
+                plaBtn.className = 'py-2.5 rounded-xl border-2 border-bambu-border bg-bambu-card font-mono text-sm font-extrabold text-bambu-muted transition';
+            }
+        };
+
+        window.openSpoolFormModal = function(editSpoolId = null) {
+            const titleEl = document.getElementById('form-modal-title');
+            const slotWrap = document.getElementById('form-slot-wrapper');
+
+            if (editSpoolId) {
+                const sp = state.spools.find(s => s.id === editSpoolId);
+                if (!sp) return;
+                titleEl.textContent = 'Filament szerkesztése';
+                document.getElementById('form-spool-id').value = sp.id;
+                selectFormMaterial(sp.material);
+                document.getElementById('form-color').value = sp.color;
+                document.getElementById('form-color-name').value = sp.colorName;
+                document.getElementById('form-brand').value = sp.brand || '';
+                document.getElementById('form-weight').value = sp.weight;
+                slotWrap.classList.add('hidden');
+            } else {
+                titleEl.textContent = 'Új filament hozzáadása';
+                document.getElementById('form-spool-id').value = '';
+                selectFormMaterial('PLA');
+                document.getElementById('form-color').value = '#00AE42';
+                document.getElementById('form-color-name').value = 'Bambu Zöld';
+                document.getElementById('form-brand').value = 'Bambu Basic';
+                document.getElementById('form-weight').value = 1000;
+                slotWrap.classList.remove('hidden');
+
+                const freeSlot = state.slots.indexOf(null);
+                document.getElementById('form-slot-select').value = freeSlot !== -1 ? String(freeSlot) : '';
+            }
+
+            const modal = document.getElementById('form-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeSpoolFormModal = function() {
+            const modal = document.getElementById('form-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.handleSpoolFormSubmit = function(e) {
+            e.preventDefault();
+            const id = document.getElementById('form-spool-id').value;
+            const material = document.getElementById('form-material').value;
+            const color = document.getElementById('form-color').value;
+            const colorName = document.getElementById('form-color-name').value.trim();
+            const brand = document.getElementById('form-brand').value.trim();
+            const weight = Math.max(0, parseFloat(document.getElementById('form-weight').value) || 0);
+
+            if (id) {
+                const sp = state.spools.find(s => s.id === id);
+                if (sp) {
+                    sp.material = material;
+                    sp.color = color;
+                    sp.colorName = colorName;
+                    sp.brand = brand;
+                    sp.weight = weight;
+                    sp.maxWeight = Math.max(1000, weight);
+                }
+                showToast('Filament frissítve!', 'success');
+            } else {
+                const newId = 'sp-' + Date.now();
+                state.spools.unshift({
+                    id: newId,
+                    material,
+                    color,
+                    colorName,
+                    brand,
+                    weight,
+                    maxWeight: Math.max(1000, weight)
+                });
+
+                const slotChoice = document.getElementById('form-slot-select').value;
+                if (slotChoice !== '') {
+                    const sIdx = parseInt(slotChoice);
+                    if (sIdx >= 0 && sIdx < 4) state.slots[sIdx] = newId;
+                }
+                showToast(`Új ${colorName} (${material}) tekercs hozzáadva!`, 'success');
+            }
+
+            closeSpoolFormModal();
+            saveAppState();
+            renderDryerGrid();
+            renderWarehouseList();
+        };
+
+        // =====================================================================
+        // NAPLÓ (UNDO) & JSON EXPORT / IMPORT
+        // =====================================================================
+        window.openHistoryModal = function() {
+            renderHistoryList();
+            const modal = document.getElementById('history-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeHistoryModal = function() {
+            const modal = document.getElementById('history-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        function renderHistoryList() {
+            const container = document.getElementById('history-list');
+            if (state.history.length === 0) {
+                container.innerHTML = `<p class="text-xs text-bambu-muted text-center py-10">Még nincs rögzített nyomtatási levonás.</p>`;
+                return;
+            }
+
+            container.innerHTML = state.history.map(item => {
+                const d = new Date(item.timestamp);
+                const timeStr = d.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' }) + ' ' +
+                                d.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' });
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-bambu-card border border-bambu-border rounded-2xl p-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/25" style="background:${item.color}"></span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-white truncate">${item.spoolLabel}</p>
+                                <p class="text-[11px] text-bambu-muted">${timeStr}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <div class="text-right font-mono">
+                                <span class="text-xs font-extrabold text-red-400">-${item.grams}g</span>
+                                <span class="block text-[10px] text-bambu-muted">-${item.meters}m</span>
+                            </div>
+                            <button onclick="undoDeduction('${item.id}')" class="px-2.5 py-1.5 rounded-xl bg-bambu-bg hover:bg-bambu-green hover:text-white border border-bambu-border text-[11px] font-bold text-gray-300 transition">
+                                Visszavonás
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.undoDeduction = function(historyId) {
+            const idx = state.history.findIndex(h => h.id === historyId);
+            if (idx === -1) return;
+
+            const item = state.history[idx];
+            const spool = state.spools.find(s => s.id === item.spoolId);
+            if (spool) {
+                spool.weight = Number((spool.weight + item.grams).toFixed(1));
+                showToast(`+${item.grams}g visszaadva a(z) ${spool.colorName} tekercshez!`, 'success');
+            } else {
+                showToast('Bejegyzés törölve (a tekercs már nincs a raktárban).', 'info');
+            }
+
+            state.history.splice(idx, 1);
+            saveAppState();
+            renderDryerGrid();
+            renderHistoryList();
+        };
+
+        window.exportJsonBackup = function() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `bambu-a1-filament-mentes-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('JSON biztonsági mentés letöltve!', 'success');
+        };
+
+        window.importJsonBackup = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed.spools) && Array.isArray(parsed.slots)) {
+                        state.spools = parsed.spools;
+                        state.slots = parsed.slots.slice(0, 4);
+                        while (state.slots.length < 4) state.slots.push(null);
+                        state.history = Array.isArray(parsed.history) ? parsed.history : [];
+                        saveAppState();
+                        renderAllUI();
+                        showToast('Mentés sikeresen visszatöltve!', 'success');
+                    } else {
+                        showToast('Érvénytelen JSON fájl!', 'error');
+                    }
+                } catch (err) {
+                    showToast('Hiba a fájl beolvasásakor!', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        };
+
+        // =====================================================================
+        // TOAST & TELJES UI ÚJRARENDERELÉS
+        // =====================================================================
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const dotColor = type === 'error' ? 'bg-red-500' : type === 'warning' ? 'bg-amber-400' : type === 'info' ? 'bg-blue-400' : 'bg-bambu-green';
+
+            toast.className = 'pointer-events-auto flex items-center gap-2.5 bg-bambu-card/95 backdrop-blur-md border border-bambu-border px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold text-white transition-all duration-300 opacity-0 -translate-y-2';
+            toast.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0 ${dotColor}"></span><span class="flex-1">${msg}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('opacity-0', '-translate-y-2'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function renderAllUI() {
+            renderDryerGrid();
+            renderWarehouseList();
+            renderHistoryList();
+            updateGlobalBadges();
+        }
+
+        // =====================================================================
+        // INDÍTÁS
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initColorSwatches();
+            loadLocalState();
+            renderAllUI();
+            initFirebase();
+        });
+    </script>
 </body>
 </html>
+```
